@@ -94,6 +94,22 @@ app-polish rules and the pre-delivery checklist in [`references/pro-rules.md`](r
 
 ---
 
+## Reference Gallery — Four Creative Registers
+
+Every run picks a register from the product's world instead of falling back to one static template. Full notes in [`references/refs.md`](references/refs.md).
+
+| **Architectural Precision** *(Flutter Mobile)* | **Instrument Console** *(Dark Desktop Dashboard)* |
+| :---: | :---: |
+| ![Architectural Precision — Flutter Mobile](references/refs/flutter-mobile-precision.png) | ![Instrument Console — Dark Dashboard](references/refs/enterprise-console-dark.png) |
+| Quiet off-white canvas, single primary CTA, focal geofence map, and flush hairline list rows. | Stepped graphite surfaces, `8%` hairlines, tabular figures, keycaps, and one single-accent chart. |
+
+| **Editorial Craft** *(Web Landing Hero)* | **Tactile Spatial** *(Tablet Split-Pane)* |
+| :---: | :---: |
+| ![Editorial Craft — Web Landing Hero](references/refs/editorial-web-hero.png) | ![Tactile Spatial — Tablet Split-Pane](references/refs/tactile-spatial-tablet.jpg) |
+| Expressive serif contrast, quiet nav, two-action discipline, and a real product preview rising from below. | `60/40` adaptive split pairing a minimalist vector geofence map with a calm layered inspector panel. |
+
+---
+
 ## The quality bar
 
 - **Quiet chrome, one bright moment.** The color and craft live in one real thing — a crafted chart, a
