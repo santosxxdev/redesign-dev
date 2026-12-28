@@ -1,0 +1,131 @@
+<!doctype html>
+<!--
+Shift cover for one branch. Arabic, light and dark, phone to desktop.
+
+Job       See who is missing right now and get a replacement.
+World     The paper rota on the staff room wall: names down the side, hours across.
+Moment    The day itself. One axis, a line for now, and the gap where a person should be.
+Signature One dot per person per hour. Hollow means nobody is standing there.
+Left out  Stat cards, a donut of attendance, photos. None of them helps to fill the gap.
+
+Read it for how the decisions connect. Do not copy the look into another product.
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وردية المعادي، نوبة</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f4f5f6, #0c0f11);
+  --card: light-dark(#ffffff, #16191c);
+  --raised: light-dark(#edeff1, #222528);
+  --ink-1: light-dark(#181c20, #f2f4f5);
+  --ink-2: light-dark(#4c5054, #a8abae);
+  --ink-3: light-dark(#62676b, #979a9d);
+  --accent: light-dark(#1f5f8b, #3c79a7);
+  --on-accent: light-dark(#ffffff, #ffffff);
+  --accent-ink: light-dark(#1f5f8b, #5b99c8);
+  --accent-soft: light-dark(#e9eff3, #1d2a35);
+  --good: light-dark(#017b3d, #4fb772);
+  --warn: light-dark(#916100, #d0901e);
+  --bad: light-dark(#c53637, #fa6863);
+  --line: light-dark(#e3e4e4, #303336);
+  --line-strong: light-dark(#83878a, #6e7275);
+}
+:root{--depth-1:0 0 0 1px light-dark(rgb(20 26 32/.08),rgb(255 255 255/.08)),0 1px 2px light-dark(rgb(20 26 32/.06),rgb(0 0 0/.4)),0 2px 6px light-dark(rgb(20 26 32/.04),transparent);--depth-2:0 0 0 1px light-dark(rgb(20 26 32/.08),rgb(255 255 255/.10)),0 2px 4px light-dark(rgb(20 26 32/.06),transparent),0 8px 20px light-dark(rgb(20 26 32/.08),rgb(0 0 0/.4))}
+*{box-sizing:border-box}body,h1,h2,p,dl,dd,ol,ul,table{margin:0;padding:0}ol,ul{list-style:none}a{color:inherit}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+body{font:400 1rem/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--page);color:var(--ink-1)}
+main{max-width:1240px;margin:auto;padding:0 24px 64px}
+.bar{display:flex;align-items:center;gap:24px;min-height:64px;color:var(--ink-2)}
+.bar strong{font-weight:600;font-size:1.125rem;color:var(--ink-1)}
+.bar select{min-height:44px;border:0;border-radius:10px;padding:0 12px;background:var(--card);box-shadow:var(--depth-1)}
+.bar time{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.lead{display:grid;grid-template-columns:1fr auto;gap:12px 32px;align-items:end;padding:48px 0 40px}
+h1{font-size:clamp(2.125rem,5vw + .5rem,3.75rem);line-height:1.3;font-weight:600;text-wrap:balance}
+.lead p{color:var(--ink-2);font-size:1.125rem;max-width:38em;grid-column:1}
+.act{display:flex;gap:12px;flex-wrap:wrap;grid-column:2;grid-row:1/3;align-self:end}
+.act button{min-height:48px;padding:0 20px;border:0;border-radius:12px;font-weight:500;background:var(--card);box-shadow:var(--depth-1);cursor:pointer;transition:transform .15s}
+.act button:active{transform:scale(.98)}
+.act .go{background:var(--accent);color:var(--on-accent)}
+.day{background:var(--card);border-radius:16px;box-shadow:var(--depth-1);padding:20px 24px 12px;--name:220px;position:relative}
+.axis{position:relative;margin-inline-start:var(--name)}
+.ruler{height:28px;color:var(--ink-3);font-size:0.8125rem;font-variant-numeric:tabular-nums}
+.ruler li{position:absolute;inset-inline-start:calc((var(--at) - 8)/14*100%)}
+.heads{display:grid;grid-template-columns:repeat(14,1fr);height:76px;align-items:end;padding-bottom:12px}
+.heads li{display:flex;flex-direction:column-reverse;gap:3px;align-items:flex-start}
+.heads i{width:8px;height:8px;border-radius:50%;background:var(--ink-1)}
+.heads .next{background:var(--line-strong);opacity:.55}
+.heads .out{background:none;box-shadow:inset 0 0 0 2px var(--bad)}
+.rows li{display:grid;grid-template-columns:var(--name) 1fr;grid-template-rows:auto auto;border-top:1px solid var(--line);padding:10px 0;align-items:center}
+.who{font-weight:500;line-height:1.5}.state{grid-row:2;font-size:0.875rem;line-height:1.5;color:var(--ink-3)}
+.track{grid-column:2;grid-row:1/3;position:relative;height:36px}
+.track b{position:absolute;top:0;bottom:0;inset-inline-start:calc((var(--from) - 8)/14*100%);width:calc((var(--to) - var(--from))/14*100%);border-radius:8px}
+.plan{background:var(--raised);font-weight:400;font-size:0.8125rem;color:var(--ink-2);display:flex;align-items:center;justify-content:flex-end;padding:0 12px;font-variant-numeric:tabular-nums}
+.done{background:var(--accent)}
+.late .state{color:var(--warn)}.late .gap{background:none;box-shadow:inset 0 0 0 2px var(--warn);border-start-end-radius:0;border-end-end-radius:0}
+.late .done{border-start-start-radius:0;border-end-start-radius:0}
+.out .state{color:var(--bad)}.out .gap{box-shadow:inset 0 0 0 2px var(--bad);background:var(--card)}
+.now{position:absolute;inset-block:48px 12px;inset-inline:calc(24px + var(--name)) 24px;pointer-events:none}
+.now::before{content:"";position:absolute;inset-block:0;width:2px;background:var(--ink-1);inset-inline-start:calc((var(--at) - 8)/14*100%)}
+.key{display:flex;flex-wrap:wrap;gap:8px 24px;padding-top:16px;color:var(--ink-3);font-size:0.875rem}
+@media (max-width:47.5em){main{padding:0 16px 104px}.bar{gap:12px}.lead{display:block;padding:24px 0}.lead p{font-size:1rem;margin-top:8px}
+.act{position:fixed;z-index:2;inset:auto 0 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);box-shadow:var(--depth-2)}.act button{flex:1;white-space:nowrap}
+.day{--name:0px;padding:16px 16px 8px}.rows li{grid-template-columns:1fr auto;row-gap:6px}.state{grid-row:1;grid-column:2}.track{grid-column:1/-1;grid-row:2;height:28px}
+.plan{font-size:0}.now{inset-inline:16px;inset-block:44px 8px}.now::before{opacity:.35}.ruler li:nth-child(even){display:none}}
+@media (max-width:47.5em) and (max-height:500px),(max-width:26.25em) and (min-resolution:1dppx){.act button{padding:0 12px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="bar"><strong>نوبة</strong>
+    <select aria-label="الفرع"><option>فرع المعادي</option><option>فرع الدقي</option></select>
+    <time>الأحد <bdi>11:20</bdi></time></header>
+  <section class="lead">
+    <h1>ناقص اثنان في المعادي الآن</h1>
+    <p>ثلاثة من خمسة على الوردية. إذا لم يصل بديل، يبقى الفرع ناقصًا حتى <bdi>14:00</bdi>.</p>
+    <div class="act"><button class="go">اطلب بديلًا</button><button>اتصل بيوسف</button></div>
+  </section>
+  <section class="day" aria-label="وردية اليوم">
+    <ol class="axis ruler" aria-hidden="true"><li style="--at:8"><bdi>8:00</bdi></li><li style="--at:10"><bdi>10:00</bdi></li><li style="--at:12"><bdi>12:00</bdi></li><li style="--at:14"><bdi>14:00</bdi></li><li style="--at:16"><bdi>16:00</bdi></li><li style="--at:18"><bdi>18:00</bdi></li><li style="--at:20"><bdi>20:00</bdi></li></ol>
+    <ol class="axis heads" aria-hidden="true"><li><i class="in"></i><i class="in"></i></li><li><i class="in"></i><i class="in"></i><i class="in"></i></li><li><i class="in"></i><i class="in"></i><i class="in"></i><i class="out"></i></li><li><i class="in"></i><i class="in"></i><i class="in"></i><i class="out"></i><i class="out"></i></li><li><i class="next"></i><i class="next"></i><i class="next"></i><i class="out"></i><i class="out"></i></li><li><i class="next"></i><i class="next"></i><i class="next"></i><i class="out"></i><i class="out"></i></li><li><i class="next"></i><i class="next"></i><i class="next"></i><i class="next"></i><i class="next"></i><i class="out"></i><i class="out"></i></li><li><i class="next"></i><i class="next"></i><i class="next"></i><i class="next"></i><i class="next"></i><i class="out"></i><i class="out"></i></li><li><i class="next"></i><i class="next"></i><i class="next"></i><i class="out"></i><i class="out"></i></li><li><i class="next"></i><i class="next"></i><i class="out"></i><i class="out"></i></li><li><i class="next"></i><i class="next"></i><i class="out"></i></li><li><i class="next"></i><i class="next"></i></li><li><i class="next"></i><i class="next"></i></li><li><i class="next"></i><i class="next"></i></li></ol>
+    <ul class="rows">
+    <li class="in">
+      <span class="who">هبة عادل</span><span class="state">حضرت 7:57</span>
+      <span class="track"><b class="plan" style="--from:8;--to:16"><bdi>8:00 – 16:00</bdi></b><b class="done" style="--from:8;--to:11.333"></b></span>
+    </li>
+    <li class="late">
+      <span class="who">كريم سامي</span><span class="state">متأخر 35 دقيقة</span>
+      <span class="track"><b class="plan" style="--from:8;--to:16"><bdi>8:00 – 16:00</bdi></b><b class="done" style="--from:8.58;--to:11.333"></b><b class="gap" style="--from:8;--to:8.580"></b></span>
+    </li>
+    <li class="in">
+      <span class="who">منى فؤاد</span><span class="state">حضرت 8:54</span>
+      <span class="track"><b class="plan" style="--from:9;--to:17"><bdi>9:00 – 17:00</bdi></b><b class="done" style="--from:8.9;--to:11.333"></b></span>
+    </li>
+    <li class="out">
+      <span class="who">يوسف حمدي</span><span class="state">لم يسجل منذ 10:00</span>
+      <span class="track"><b class="plan" style="--from:10;--to:18"><bdi>10:00 – 18:00</bdi></b><b class="gap" style="--from:10;--to:11.333"></b></span>
+    </li>
+    <li class="out">
+      <span class="who">سلمى نبيل</span><span class="state">لم تسجل منذ 11:00</span>
+      <span class="track"><b class="plan" style="--from:11;--to:19"><bdi>11:00 – 19:00</bdi></b><b class="gap" style="--from:11;--to:11.333"></b></span>
+    </li>
+    <li class="next">
+      <span class="who">عمر طارق</span><span class="state">يبدأ 14:00</span>
+      <span class="track"><b class="plan" style="--from:14;--to:22"><bdi>14:00 – 22:00</bdi></b></span>
+    </li>
+    <li class="next">
+      <span class="who">ندى شريف</span><span class="state">تبدأ 14:00</span>
+      <span class="track"><b class="plan" style="--from:14;--to:22"><bdi>14:00 – 22:00</bdi></b></span>
+    </li>
+    </ul>
+    <div class="now" style="--at:11.333" aria-hidden="true"></div>
+  </section>
+  <p class="key">كل نقطة شخص في تلك الساعة. الدائرة المفرغة مكان لم يصل صاحبه.</p>
+</main>
+</body>
+</html>

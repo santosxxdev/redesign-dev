@@ -2,13 +2,13 @@
 
 Follow this file when the target is the **web**: React, Next.js, Vue, Svelte, Astro, plain HTML/Tailwind, a dashboard or a landing page. The nine passes in `SKILL.md` are written primarily for the web, so they apply directly. This file adds the platform routing, the Apple-grade bar, the preferred packages and the performance passes.
 
-The quality bar is **Apple**: quiet chrome, type and spacing do the structural work, one real moment of content holds the color, motion is short and physical. Everything in `SKILL.md`'s "Do not" list still holds.
+The quality bar is **Apple**: quiet chrome, type and spacing do the structural work, one real moment of content holds the color, motion is short and physical. The Hard Guardrails in `SKILL.md` still hold.
 
 ---
 
 ## How to look at the screen
 
-Use `SKILL.md` → **Run it** step 1 as written:
+Follow Step 1 in `SKILL.md`:
 - Live URL only → `node "<skill folder>/scripts/snapshot.mjs" <url> redesign/original.html` (`--dark`/`--light`), render the saved copy, compare to `original.live.png`.
 - Screenshot only → rebuild as one static HTML file first, treat as original.
 - Code in repo → find the files that render the screen, run it or open it in a browser, screenshot.
@@ -36,7 +36,7 @@ Stacks available for `--stack`: `react`, `nextjs`, `vue`, `svelte`, `astro`, `nu
 
 Read the repo, don't assume:
 - `package.json` deps → `next` (Next.js), `react`, `vue`, `svelte`, `@angular/core`, `astro`, `nuxt`.
-- `tailwind.config.*` / `@tailwind` in CSS → Tailwind; `components.json` → shadcn/ui.
+- `@import "tailwindcss"` in CSS → Tailwind v4, with its tokens in `@theme`. `tailwind.config.*` / `@tailwind` → v3; `components.json` → shadcn/ui.
 - No framework → treat as plain HTML/CSS and use `--stack html-tailwind`.
 
 If stack guidance matters and nothing is detectable, ask — never hardcode a default.
@@ -45,13 +45,13 @@ If stack guidance matters and nothing is detectable, ask — never hardcode a de
 
 ## The nine passes on the web
 
-Apply `SKILL.md` §1–§9 as written. Web-specific reinforcements:
+Apply the nine passes from Step 4 in `SKILL.md` as written. Web-specific reinforcements:
 
 - **Spacing**: 4px grid via Tailwind's scale (`gap-4`, `p-6`) or CSS custom properties; strip arbitrary `mt-[13px]` values.
-- **Color**: one neutral ramp + one accent as CSS variables / Tailwind theme tokens; no hue gradients, gradient text, colored shadows, glows, blobs. Dark mode via `color-scheme` + a real token set, depth from surface steps and hairlines.
+- **Color**: one neutral ramp + one accent as CSS variables / Tailwind theme tokens; no hue gradients, gradient text, colored shadows, glows, blobs. Dark mode via `color-scheme` + a real token set, depth from the four levels in `references/tokens.md` (`--depth-1` to `--depth-3`, `--field`).
 - **Icons**: `lucide-react` or `@phosphor-icons/react` (SVG, one size/stroke); never emoji. Tree-shake — import single icons, not the whole set.
-- **Type**: load with `next/font` (self-hosted, no layout shift) or `@fontsource`; Geist/Inter for the Apple-adjacent feel; tabular figures (`font-variant-numeric: tabular-nums`), weights 400–600, sentence case.
-- **Layout**: real app proportions (sidebar 240–280 + fluid content capped ~1440–1600), scene heroes for landing, asymmetric splits otherwise.
+- **Type**: load with `next/font` (self-hosted, no layout shift) or `@fontsource`; use the family from the Direction, with Geist or Inter only when the project already has it; tabular figures (`font-variant-numeric: tabular-nums`), weights 400–600, sentence case.
+- **Layout**: real app proportions (sidebar 240–280 + fluid content capped ~1440–1600), scene heroes for landing, asymmetric splits otherwise. Navigation follows the window, content follows its pane through container queries. The CSS is in `references/adaptive-code.md`.
 - **Motion**: `transition-colors`/`transition-[transform,opacity]`, never `transition-all`; one easing + a few durations; one entrance on load.
 
 ---
@@ -80,11 +80,11 @@ Query `--domain ux` (Performance category) and `--domain react` for specifics. T
 | Icons | `lucide-react` or `@phosphor-icons/react` | One SVG line set; tree-shakeable per-icon imports. |
 | Animation | `motion` (Framer Motion) | Spring/physical feel, `layout` animations, reduced-motion aware. |
 | Scroll / complex timeline | `gsap` (+ ScrollTrigger) | For choreographed landing motion only; see `--domain gsap` presets. |
-| Charts | `recharts` (simple), `visx`/`@nivo` (bespoke), `tremor` (dashboards) | One crafted main chart; muted grid, one accent. |
-| Fonts | `next/font` or `@fontsource` | Self-hosted, no CLS; Geist/Inter. |
+| Charts | `recharts` (simple), `visx`/`@nivo` (bespoke) | One crafted main chart; muted grid, one accent. |
+| Fonts | `next/font` or `@fontsource` | Self-hosted, no CLS. |
 | Images | `next/image` + `sharp` | AVIF/WebP, sizing, lazy. |
 | Data fetching / cache | `@tanstack/react-query` | Caching, dedupe, loading/error states near the data. |
-| Tables | `@tanstack/table` + `@tanstack/react-virtual` | Headless, virtualized for large sets. |
+| Tables | `@tanstack/react-table` + `@tanstack/react-virtual` | Headless, virtualized for large sets. |
 | Forms | `react-hook-form` + `zod` | Uncontrolled perf, schema validation, errors near the field. |
 | State (client) | `zustand` or React context | Small, un-opinionated; reach for it only when props/RSC aren't enough. |
 
@@ -95,7 +95,9 @@ Avoid: multiple UI kits at once, heavy all-in-one component libraries pulled in 
 ## Apple-grade checklist (web, in addition to `SKILL.md`)
 
 - [ ] One neutral ramp + one accent as tokens; no gradients/glows/colored shadows
-- [ ] Self-hosted Geist/Inter via `next/font`; tabular figures; weights 400–600; sentence case
+- [ ] Every surface has a visible edge from the depth tokens, in light and dark
+- [ ] Self-hosted font from the Direction; tabular figures; weights 400–600; sentence case
+- [ ] `scripts/screens.mjs` run, its list fixed and its pictures looked at
 - [ ] 4px-grid spacing; real app/landing proportions; one scene or product moment holds the color
 - [ ] One SVG line icon set, per-icon imports; no emoji
 - [ ] Core Web Vitals: CLS < 0.1 (sized media/fonts), LCP image prioritized, heavy code split out, long lists virtualized

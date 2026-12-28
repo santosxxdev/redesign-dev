@@ -129,6 +129,15 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
+    # Without this, an Arabic or empty query quietly gets an empty search or,
+    # worse, a generic design system that looks like a real match.
+    if not any(char.isascii() and char.isalnum() for char in args.query):
+        parser.error(
+            "the query is empty" if not args.query.strip() else
+            "the catalog is in English, so translate the query first, "
+            "for example \"salon booking app\""
+        )
+
     # Design system takes priority
     if args.design_system:
         if args.rtl is not None:

@@ -1,0 +1,114 @@
+<!doctype html>
+<!--
+Landing page for a ferry line. English, phone to desktop.
+
+Job       Pick a sailing.
+World     The nautical chart on the bridge: stepped depths, soundings, one inked course.
+Moment    The chart is the hero. The route on it is the product.
+Signature Times set wide and large, like a hull number, everywhere a time appears.
+Color     The sea is the brand color, stepped by depth and never blended. The desert is the page.
+Left out  Testimonials, feature cards, a stock boat photo. No claim here needs a source.
+
+Coast and depths are drawn for the example, not for navigation.
+-->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marsa, ferry from Hurghada to Sharm</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..600&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f3f5f7, #0b0f11);
+  --card: light-dark(#ffffff, #15191c);
+  --raised: light-dark(#edeff1, #212529);
+  --ink-1: light-dark(#171d21, #f2f4f5);
+  --ink-2: light-dark(#4a5156, #a7abaf);
+  --ink-3: light-dark(#60676c, #969a9e);
+  --accent: light-dark(#0b4a6f, #4078a0);
+  --on-accent: light-dark(#ffffff, #ffffff);
+  --accent-ink: light-dark(#0b4a6f, #6099c2);
+  --accent-soft: light-dark(#e7edf1, #1d2a34);
+  --good: light-dark(#017b3d, #4fb772);
+  --warn: light-dark(#916100, #d0901e);
+  --bad: light-dark(#c53637, #fa6863);
+  --line: light-dark(#e3e4e4, #303336);
+  --line-strong: light-dark(#81878b, #6d7277);
+}
+:root{--depth-1:0 0 0 1px light-dark(rgb(20 26 32/.08),rgb(255 255 255/.08)),0 1px 2px light-dark(rgb(20 26 32/.06),rgb(0 0 0/.4)),0 2px 6px light-dark(rgb(20 26 32/.04),transparent);--depth-2:0 0 0 1px light-dark(rgb(20 26 32/.08),rgb(255 255 255/.10)),0 2px 4px light-dark(rgb(20 26 32/.06),transparent),0 8px 20px light-dark(rgb(20 26 32/.08),rgb(0 0 0/.4))}
+*{box-sizing:border-box}body,h1,h2,p,dl,dd,ol,ul,table{margin:0;padding:0}ol,ul{list-style:none}a{color:inherit}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+body{font:400 1.0625rem/1.55 Archivo,system-ui,sans-serif;background:var(--page);color:var(--ink-1)}
+.sea{position:relative;background:#dfe5e2;color:#0a2c42;overflow:hidden;min-height:min(820px,96vh);display:flex;flex-direction:column}
+.chart{position:absolute;inset:0;width:100%;height:100%}
+.chart .deep{fill:#0a3a58}.chart path{stroke-linejoin:round;fill:none}.chart .land{fill:#dfe5e2;stroke:#0a3a58;stroke-width:1.5}
+.chart .course{stroke:#fff;stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round}
+.chart text{font:400 0.8125rem Archivo;fill:#8fc0dc}.chart .port{font-weight:600;font-size:1.1875rem;fill:#0a2c42}
+.in{width:100%;max-width:1240px;margin:auto;padding-inline:32px;position:relative}
+nav{display:flex;align-items:center;gap:28px;min-height:72px}.sea nav{margin:0 auto}
+nav strong{font-size:1.375rem;font-weight:600;font-stretch:125%;margin-inline-end:20px}
+nav a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.say{margin-top:auto;padding-block:48px 40px}
+.say div{width:min(43%,560px)}
+h1{font-size:clamp(2.125rem,4.4vw + .5rem,4rem);line-height:1.04;font-weight:600;font-stretch:112%;letter-spacing:-.02em;text-wrap:balance}
+.say p{margin-top:16px;font-size:1.1875rem;color:#2b4b5f;max-width:20em}
+.find{display:grid;grid-template-columns:1.2fr 1.2fr 1fr .8fr auto;background:var(--card);color:var(--ink-1);border-radius:14px;box-shadow:var(--depth-2);margin-bottom:32px;padding:8px}
+.find label{display:grid;padding:8px 16px;font-size:0.875rem;color:var(--ink-3);border-inline-end:1px solid var(--line);min-width:0}
+.find :is(select,input){border:0;background:none;font-size:1.0625rem;font-weight:500;color:var(--ink-1);min-height:32px;padding:0;width:100%;min-width:0}
+.find button,.go a{border:0;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:500;padding:0 24px;min-height:56px;cursor:pointer}
+.find label:nth-last-child(2){border:0}
+.week{padding-block:80px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:32px 64px}
+h2{font-size:2rem;line-height:1.15;font-weight:600;font-stretch:112%;text-wrap:balance}
+.week p{color:var(--ink-2);margin-top:12px;max-width:26em}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+tr{border-bottom:1px solid var(--line)}tr:first-child{border-top:1px solid var(--line)}
+th,td{text-align:start;padding:16px 16px 16px 0;font-weight:400;color:var(--ink-2)}th{font-weight:500;color:var(--ink-1)}
+.t{font-size:2rem;line-height:1;font-stretch:125%;font-weight:500;color:var(--ink-1);letter-spacing:-.01em}.arr{color:var(--ink-3)}
+.fare{text-align:end;color:var(--ink-1)}.go{text-align:end;padding-inline-end:0;width:112px}
+.go a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;text-decoration:none;background:var(--card);color:var(--accent-ink);box-shadow:var(--depth-1)}
+.full :is(.t,th){color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px}
+.board{background:var(--card);border-block:1px solid var(--line)}
+.board .in{padding-block:64px;display:grid;grid-template-columns:repeat(3,1fr);gap:32px 48px}.board h2{grid-column:1/-1}
+.board h3{font-size:1.0625rem;font-weight:600;margin:0 0 4px}.board p{color:var(--ink-2)}
+footer{padding-block:32px;color:var(--ink-3);font-size:0.9375rem}
+@media (max-width:53.75em){.in{padding-inline:20px}.sea{min-height:0}.chart{height:320px;bottom:auto}.sea nav{color:#fff}nav{gap:16px}nav strong{margin-inline-end:auto}.say div{width:100%}nav a:not(:last-child){display:none}
+.say{padding-top:276px;padding-bottom:24px}.find{grid-template-columns:1fr 1fr}.find label{padding:8px 12px;border:0;border-bottom:1px solid var(--line)}.find button{grid-column:1/-1;margin-top:8px}
+.week{grid-template-columns:minmax(0,1fr);padding-block:48px}tr{display:grid;grid-template-columns:48px auto auto 1fr;align-items:center;gap:4px 16px;padding:16px 0}th,td{padding:0}.t{font-size:1.625rem}
+.boat{grid-column:2/4;grid-row:2}.seat{grid-row:2;grid-column:4;text-align:end}.fare{grid-row:1;grid-column:4}.go{grid-column:1/-1;width:auto;text-align:start}.go a{width:100%;justify-content:center;margin-top:8px}
+.board .in{grid-template-columns:1fr;padding-block:48px}}
+@media (max-width:21.25em){tr{grid-template-columns:auto auto;justify-content:start}tr>*{grid-column:auto!important;grid-row:auto!important;text-align:start!important}tr>:is(th,.go){grid-column:1/-1!important}.t{font-size:1.5rem}.find{grid-template-columns:1fr}h1{font-size:2rem;overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<header class="sea">
+  <svg class="chart" viewBox="-560 0 1730 760" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <rect class="deep" x="-1600" y="0" width="4000" height="1100"/>
+    <path d="M-1600 0 L250 0 C262 60 300 95 292 150 C286 205 330 235 338 290 C348 345 322 372 352 430 C378 480 372 540 410 600 C436 650 430 700 452 760 L500 1100 L-1600 1100 Z M640 0 C668 70 700 120 742 178 C770 220 800 262 838 300 C850 312 866 306 872 288 C884 236 905 170 930 96 C944 56 955 30 962 0 Z M432 392 c14 -10 30 -4 32 10 c2 14 -20 22 -32 14 c-8 -6 -8 -18 0 -24 Z M500 352 c8 -8 22 -6 24 4 c0 10 -14 14 -22 10 c-6 -2 -6 -10 -2 -14 Z M476 452 c6 -6 18 -4 18 4 c0 8 -12 10 -18 6 c-4 -2 -4 -8 0 -10 Z" stroke="#0e4668" stroke-width="190"/><path d="M-1600 0 L250 0 C262 60 300 95 292 150 C286 205 330 235 338 290 C348 345 322 372 352 430 C378 480 372 540 410 600 C436 650 430 700 452 760 L500 1100 L-1600 1100 Z M640 0 C668 70 700 120 742 178 C770 220 800 262 838 300 C850 312 866 306 872 288 C884 236 905 170 930 96 C944 56 955 30 962 0 Z M432 392 c14 -10 30 -4 32 10 c2 14 -20 22 -32 14 c-8 -6 -8 -18 0 -24 Z M500 352 c8 -8 22 -6 24 4 c0 10 -14 14 -22 10 c-6 -2 -6 -10 -2 -14 Z M476 452 c6 -6 18 -4 18 4 c0 8 -12 10 -18 6 c-4 -2 -4 -8 0 -10 Z" stroke="#13527a" stroke-width="120"/><path d="M-1600 0 L250 0 C262 60 300 95 292 150 C286 205 330 235 338 290 C348 345 322 372 352 430 C378 480 372 540 410 600 C436 650 430 700 452 760 L500 1100 L-1600 1100 Z M640 0 C668 70 700 120 742 178 C770 220 800 262 838 300 C850 312 866 306 872 288 C884 236 905 170 930 96 C944 56 955 30 962 0 Z M432 392 c14 -10 30 -4 32 10 c2 14 -20 22 -32 14 c-8 -6 -8 -18 0 -24 Z M500 352 c8 -8 22 -6 24 4 c0 10 -14 14 -22 10 c-6 -2 -6 -10 -2 -14 Z M476 452 c6 -6 18 -4 18 4 c0 8 -12 10 -18 6 c-4 -2 -4 -8 0 -10 Z" stroke="#1b628d" stroke-width="60"/><path d="M-1600 0 L250 0 C262 60 300 95 292 150 C286 205 330 235 338 290 C348 345 322 372 352 430 C378 480 372 540 410 600 C436 650 430 700 452 760 L500 1100 L-1600 1100 Z M640 0 C668 70 700 120 742 178 C770 220 800 262 838 300 C850 312 866 306 872 288 C884 236 905 170 930 96 C944 56 955 30 962 0 Z M432 392 c14 -10 30 -4 32 10 c2 14 -20 22 -32 14 c-8 -6 -8 -18 0 -24 Z M500 352 c8 -8 22 -6 24 4 c0 10 -14 14 -22 10 c-6 -2 -6 -10 -2 -14 Z M476 452 c6 -6 18 -4 18 4 c0 8 -12 10 -18 6 c-4 -2 -4 -8 0 -10 Z" stroke="#2f7ba8" stroke-width="18"/>
+    <path class="land" d="M-1600 0 L250 0 C262 60 300 95 292 150 C286 205 330 235 338 290 C348 345 322 372 352 430 C378 480 372 540 410 600 C436 650 430 700 452 760 L500 1100 L-1600 1100 Z M640 0 C668 70 700 120 742 178 C770 220 800 262 838 300 C850 312 866 306 872 288 C884 236 905 170 930 96 C944 56 955 30 962 0 Z M432 392 c14 -10 30 -4 32 10 c2 14 -20 22 -32 14 c-8 -6 -8 -18 0 -24 Z M500 352 c8 -8 22 -6 24 4 c0 10 -14 14 -22 10 c-6 -2 -6 -10 -2 -14 Z M476 452 c6 -6 18 -4 18 4 c0 8 -12 10 -18 6 c-4 -2 -4 -8 0 -10 Z"/>
+    <text x="520" y="90">42</text><text x="600" y="170">58</text><text x="560" y="250">71</text><text x="650" y="330">640</text><text x="760" y="420">820</text><text x="590" y="470">96</text><text x="700" y="560">910</text><text x="880" y="440">760</text><text x="980" y="250">1040</text><text x="1040" y="400">980</text><text x="560" y="620">310</text><text x="820" y="620">1120</text><text x="960" y="600">1260</text><text x="1090" y="150">890</text><text x="480" y="180">38</text>
+    <path class="course" d="M356 418 C 470 300 640 420 838 296"/>
+    <circle cx="350" cy="422" r="7" fill="#0a2c42"/><circle cx="846" cy="292" r="7" fill="#0a2c42"/>
+    <text class="port" x="372" y="452" style="fill:#fff">Hurghada</text><text class="port" x="800" y="200">Sharm</text>
+  </svg>
+  <nav class="in"><strong>Marsa</strong><a href="#week">Timetable</a><a href="#board">On board</a><a href="#trip">My trip</a></nav>
+  <div class="in say"><div><h1>Hurghada to Sharm in two hours twenty</h1><p>Five sailings a week across the mouth of the gulf. The road around it takes most of a day.</p></div></div>
+  <div class="in"><form class="find">
+    <label>From<select><option>Hurghada</option><option>Sharm</option></select></label>
+    <label>To<select><option>Sharm</option><option>Hurghada</option></select></label>
+    <label>Date<input type="text" value="Sun 4 Jan" inputmode="none"></label>
+    <label>People<select><option>2</option><option>1</option><option>3</option></select></label>
+    <button type="button">See sailings</button></form></div>
+</header>
+<main>
+  <section class="in week" id="week"><div><h2>This week from Hurghada</h2><p>Check in closes 40 minutes before departure. Bring the passport or ID you booked with.</p></div>
+    <table><tbody><tr><th scope="row">Sun</th><td class="t">08:00</td><td class="t arr">10:20</td><td class="boat">Nadia</td><td class="seat">62 seats</td><td class="fare">EGP 950</td><td class="go"><a href="#Sun" aria-label="Choose Sun 08:00">Choose</a></td></tr><tr><th scope="row">Tue</th><td class="t">08:00</td><td class="t arr">10:20</td><td class="boat">Nadia</td><td class="seat">18 seats</td><td class="fare">EGP 950</td><td class="go"><a href="#Tue" aria-label="Choose Tue 08:00">Choose</a></td></tr><tr><th scope="row">Wed</th><td class="t">14:30</td><td class="t arr">16:50</td><td class="boat">Amal</td><td class="seat">104 seats</td><td class="fare">EGP 820</td><td class="go"><a href="#Wed" aria-label="Choose Wed 14:30">Choose</a></td></tr><tr class=full><th scope="row">Thu</th><td class="t">08:00</td><td class="t arr">10:20</td><td class="boat">Nadia</td><td class="seat">Full</td><td class="fare">EGP 950</td><td class="go"><span>Sold out</span></td></tr><tr><th scope="row">Sat</th><td class="t">14:30</td><td class="t arr">16:50</td><td class="boat">Amal</td><td class="seat">77 seats</td><td class="fare">EGP 820</td><td class="go"><a href="#Sat" aria-label="Choose Sat 14:30">Choose</a></td></tr></tbody></table></section>
+  <section class="board" id="board"><div class="in"><h2>Before you pack</h2>
+    <div><h3>Bags</h3><p>Two bags up to 30 kg each travel in the hold. Keep medicine and papers with you.</p></div>
+    <div><h3>Weather</h3><p>Above force 6 we do not sail. You get a message by 6 in the morning and can move your ticket or take the money back.</p></div>
+    <div><h3>Seasickness</h3><p>Sit low and near the middle, on the lower deck between rows 8 and 14.</p></div></div></section>
+</main>
+<footer class="in">Example page. Times, fares and boats are sample data.</footer>
+</body>
+</html>

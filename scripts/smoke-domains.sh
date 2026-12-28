@@ -3,7 +3,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SCRIPTS_DIR="$REPO_ROOT/src/redesign-dev/scripts"
+SCRIPTS_DIR="$REPO_ROOT/scripts"
 SEARCH="$SCRIPTS_DIR/search.py"
 QUERY_OVERRIDE="${1:-}"
 EXPECTED_COUNT="${EXPECTED_DOMAIN_COUNT:-12}"
@@ -26,6 +26,16 @@ smoke_query() {
   esac
 }
 
+# Windows often has only `python`, and its `python3` can be a Store stub that does not run.
+PY=""
+for candidate in python3 python; do
+  if "$candidate" -c "" >/dev/null 2>&1; then PY="$candidate"; break; fi
+done
+if [ -z "$PY" ]; then
+  echo "FAIL: Python 3 not found" >&2
+  exit 2
+fi
+
 if [ ! -f "$SEARCH" ]; then
   echo "FAIL: search.py not found at $SEARCH" >&2
   exit 2
@@ -35,7 +45,7 @@ DOMAINS=()
 while IFS= read -r line; do
   line="${line%$'\r'}"
   [ -n "$line" ] && DOMAINS+=("$line")
-done < <(PYTHONPATH="$SCRIPTS_DIR" python3 -c "
+done < <(PYTHONPATH="$SCRIPTS_DIR" "$PY" -c "
 from core import CSV_CONFIG
 for domain in CSV_CONFIG:
     print(domain)
@@ -65,12 +75,13 @@ for domain in "${DOMAINS[@]}"; do
     continue
   fi
 
-  payload=$(python3 "$SEARCH" "$query" --domain "$domain" -n 1 --json 2>/dev/null || true)
-  count=$(printf '%s' "$payload" | python3 -c "import json,sys; data=json.load(sys.stdin); print(data.get('count',0) if not data.get('error') else 0)" 2>/dev/null || echo 0)
+  payload=$("$PY" "$SEARCH" "$query" --domain "$domain" -n 1 --json 2>/dev/null || true)
+  count=0
+  if [[ "$payload" != *'"error":'* && "$payload" =~ \"count\":\ ([0-9]+) ]]; then count="${BASH_REMATCH[1]}"; fi
   if [ "${count:-0}" -gt 0 ]; then
     printf '  PASS  %-14s %d\n' "$domain" "$count"
   else
-    diagnostics=$(PYTHONPATH="$SCRIPTS_DIR" python3 -c 'import json,sys; from core import search; print(json.dumps(search(sys.argv[2], domain=sys.argv[1], max_results=1, diagnostics=True).get("diagnostics", {}), sort_keys=True))' "$domain" "$query" 2>/dev/null || true)
+    diagnostics=$(PYTHONPATH="$SCRIPTS_DIR" "$PY" -c 'import json,sys; from core import search; print(json.dumps(search(sys.argv[2], domain=sys.argv[1], max_results=1, diagnostics=True).get("diagnostics", {}), sort_keys=True))' "$domain" "$query" 2>/dev/null || true)
     printf '  FAIL  %-14s 0 query=%q diagnostics=%s\n' "$domain" "$query" "${diagnostics:-unavailable}"
     fail=$((fail + 1))
   fi

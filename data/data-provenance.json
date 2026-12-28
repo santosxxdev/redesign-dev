@@ -782,6 +782,81 @@
       ]
     },
     {
+      "entityKind": "reasoning",
+      "entityId": "hr-workforce-management",
+      "sourceFile": "ui-reasoning.csv",
+      "sourceKey": {
+        "UI_Category": "HR & Workforce Management"
+      },
+      "status": "active",
+      "verifiedAt": "2026-12-28",
+      "sla": "needs-review",
+      "appliesTo": [
+        "design-system"
+      ],
+      "confidence": 0.9,
+      "sources": [
+        {
+          "type": "derived",
+          "ref": "products.csv#Product Type=HR & Workforce Management"
+        },
+        {
+          "type": "derived",
+          "ref": "colors.csv#Product Type=HR & Workforce Management"
+        }
+      ]
+    },
+    {
+      "entityKind": "reasoning",
+      "entityId": "school-management-system",
+      "sourceFile": "ui-reasoning.csv",
+      "sourceKey": {
+        "UI_Category": "School Management System"
+      },
+      "status": "active",
+      "verifiedAt": "2026-12-28",
+      "sla": "needs-review",
+      "appliesTo": [
+        "design-system"
+      ],
+      "confidence": 0.9,
+      "sources": [
+        {
+          "type": "derived",
+          "ref": "products.csv#Product Type=School Management System"
+        },
+        {
+          "type": "derived",
+          "ref": "colors.csv#Product Type=School Management System"
+        }
+      ]
+    },
+    {
+      "entityKind": "reasoning",
+      "entityId": "car-rental",
+      "sourceFile": "ui-reasoning.csv",
+      "sourceKey": {
+        "UI_Category": "Car Rental"
+      },
+      "status": "active",
+      "verifiedAt": "2026-12-28",
+      "sla": "needs-review",
+      "appliesTo": [
+        "design-system"
+      ],
+      "confidence": 0.9,
+      "sources": [
+        {
+          "type": "derived",
+          "ref": "products.csv#Product Type=Car Rental"
+        },
+        {
+          "type": "derived",
+          "ref": "colors.csv#Product Type=Car Rental"
+        }
+      ]
+    },
+    {
       "entityKind": "style",
       "entityId": "liquid-glass",
       "sourceFile": "styles.csv",

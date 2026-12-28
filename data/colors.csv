@@ -87,7 +87,7 @@ No,Product Type,Primary,On Primary,Secondary,On Secondary,Accent,On Accent,Backg
 86,Biohacking / Longevity App,#FF4D4D,#000000,#4D94FF,#000000,#059669,#000000,#F5F5F7,#1C1C1E,#FFFFFF,#1C1C1E,#F2EEF2,#475569,#E5E5EA,#DC2626,#FFFFFF,#FF4D4D,Bio red/blue + vitality green [Accent adjusted from #00E676]
 87,Autonomous Drone Fleet Manager,#00FF41,#0F172A,#008F11,#000000,#FF3333,#000000,#0D1117,#E6EDF3,#182424,#E6EDF3,#25292F,#94A3B8,#30363D,#EF4444,#000000,#00FF41,Terminal green + alert red
 88,Generative Art Platform,#18181B,#FFFFFF,#3F3F46,#FFFFFF,#EC4899,#000000,#FAFAFA,#09090B,#FFFFFF,#09090B,#E8ECF0,#475569,#E4E4E7,#DC2626,#FFFFFF,#18181B,Canvas neutral + creative pink
-89,Spatial Computing OS / App,#FFFFFF,#0F172A,#E5E5E5,#0F172A,#FFFFFF,#0F172A,#888888,#000000,#999999,#000000,#E5E7EB,#5F6673,#CCCCCC,#FF3B30,#000000,#000000,Glass white + system blue [Accent adjusted from #007AFF]
+89,Spatial Computing OS / App,#0F172A,#FFFFFF,#E5E5E5,#0F172A,#0062CC,#FFFFFF,#F5F5F7,#000000,#FFFFFF,#000000,#E5E7EB,#5F6673,#CCCCCC,#FF3B30,#000000,#0062CC,White surfaces + system blue [Accent adjusted from #007AFF for contrast]
 90,Sustainable Energy / Climate Tech,#059669,#000000,#10B981,#0F172A,#059669,#000000,#ECFDF5,#064E3B,#FFFFFF,#064E3B,#E8F1F3,#475569,#A7F3D0,#DC2626,#FFFFFF,#059669,Nature green + solar gold [Accent adjusted from #FBBF24]
 91,Personal Finance Tracker,#1E40AF,#FFFFFF,#3B82F6,#000000,#059669,#000000,#0F172A,#FFFFFF,#192134,#FFFFFF,#101A34,#94A3B8,"rgba(255,255,255,0.08)",#DC2626,#FFFFFF,#FFFFFF,Trust blue + profit green on dark
 92,Chat & Messaging App,#2563EB,#FFFFFF,#6366F1,#000000,#059669,#000000,#FFFFFF,#0F172A,#FFFFFF,#0F172A,#F1F5FD,#475569,#E4ECFC,#DC2626,#FFFFFF,#2563EB,Messenger blue + online green
@@ -191,3 +191,6 @@ No,Product Type,Primary,On Primary,Secondary,On Secondary,Accent,On Accent,Backg
 190,Telemedicine Platform,#0891B2,#000000,#22D3EE,#0F172A,#16A34A,#000000,#F0FDFA,#134E4A,#FFFFFF,#134E4A,#E8F1F6,#475569,#CCFBF1,#DC2626,#FFFFFF,#0891B2,Medical teal + video green + waiting amber
 191,Testimonial & Social Proof Widget,#7C3AED,#FFFFFF,#A78BFA,#0F172A,#F59E0B,#0F172A,#FAF5FF,#4C1D95,#FFFFFF,#4C1D95,#ECEEF9,#475569,#DDD6FE,#DC2626,#FFFFFF,#7C3AED,Trust purple + quote gold + verified blue
 192,Ticketing / Box Office,#0F172A,#FFFFFF,#1E293B,#FFFFFF,#16A34A,#0F172A,#020617,#F8FAFC,#0E1223,#F8FAFC,#1A1E2F,#94A3B8,#334155,#DC2626,#FFFFFF,#FFFFFF,Event theme colors + available green + sold-out red
+193,HR & Workforce Management,#1D4F73,#FFFFFF,#E8E8ED,#1D1D1F,#A84B0B,#FFFFFF,#F5F5F7,#1D1D1F,#FFFFFF,#1D1D1F,#F0F0F2,#515154,#DEDEE3,#C4282D,#FFFFFF,#1D4F73,Calm ink blue + late amber on neutral greys
+194,School Management System,#1B5E3F,#FFFFFF,#E8E8ED,#1D1D1F,#8A5A00,#FFFFFF,#F5F5F7,#1D1D1F,#FFFFFF,#1D1D1F,#F0F0F2,#515154,#DEDEE3,#C4282D,#FFFFFF,#1B5E3F,Deep board green + due amber on neutral greys
+195,Car Rental,#1D1D1F,#FFFFFF,#E8E8ED,#1D1D1F,#B83A14,#FFFFFF,#F5F5F7,#1D1D1F,#FFFFFF,#1D1D1F,#F0F0F2,#515154,#DEDEE3,#C4282D,#FFFFFF,#1D1D1F,Near black + signal orange on neutral greys

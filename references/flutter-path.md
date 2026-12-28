@@ -26,7 +26,7 @@ python "<skill folder>/scripts/search.py" "<product> <industry> <keywords>" --de
 python "<skill folder>/scripts/search.py" "<keyword>" --stack flutter
 ```
 
-`--stack flutter` returns Flutter-specific implementation guidance (widgets, pitfalls, performance). Use `--domain color`, `--domain typography`, `--domain motion` for palettes, pairings and curves, then map them to `ColorScheme`, `TextTheme` and `Curves`.
+`--stack flutter` returns Flutter-specific implementation guidance (widgets, pitfalls, performance). Use `--domain color` and `--domain typography` for palettes and pairings, then map them to `ColorScheme` and `TextTheme`. Curves and durations are in section 9.
 
 ---
 
@@ -55,8 +55,8 @@ python "<skill folder>/scripts/search.py" "<keyword>" --stack flutter
 
 - Define **one** `ColorScheme.fromSeed(seedColor: ...)` for light and dark, tinted toward the product's world. Everything reads from `Theme.of(context).colorScheme` — `surface`, `onSurface`, `outline`, `primary`.
 - App bodies stay neutral; the world shows in `primary` (the accent), the charts and the one moment — not in the surfaces.
-- Three text roles via `TextTheme` + `onSurface` opacity (primary / secondary ~0.70 / muted ~0.50). Not ten shades.
-- Dark theme depth comes from surface elevation steps (`surfaceContainer*` in M3) and hairline `outlineVariant`, not big shadows.
+- Three text roles via `TextTheme` + `onSurface` opacity (primary / secondary ~0.75 / muted ~0.65, since 0.50 falls under 4.5:1). Not ten shades.
+- Dark theme depth comes from surface elevation steps (`surfaceContainer*` in M3), a hairline and a short dark shadow. Light theme depth comes from a hairline and a soft neutral shadow. The code is in section 7.
 - Contrast: accent-on-text ≥ 4.5:1. Use `flex_color_scheme` to get a balanced, accessible scheme fast, or hand-tune `ColorScheme`.
 - Kill gradient backgrounds, colored `BoxShadow`, glow. A gradient is allowed only as a tiny tonal shift inside one neutral.
 
@@ -68,26 +68,48 @@ python "<skill folder>/scripts/search.py" "<keyword>" --stack flutter
 
 ## 4. Copy (Flutter)
 
-- Same rules as `SKILL.md` §4: no exclamation marks, no greeting headlines, sentence case, no hype, no trailing periods on short strings.
+- Same rules as the Copy pass in `SKILL.md`: no exclamation marks, no greeting headlines, sentence case, no hype, no trailing periods on short strings.
 - Localize with `intl`/`flutter_localizations` rather than hard-coded strings when the app ships more than one language. For RTL read `references/rtl.md` — Flutter mirrors automatically with `Directionality`, but check icons, charts and custom paints.
 
 ## 5. Type (Flutter)
 
-- On Apple platforms let the **system font** carry it: `CupertinoTheme` uses SF by default, or set the Material `TextTheme` to the platform default. SF Pro can't be bundled via `google_fonts`; for a cross-platform Apple feel use **Inter** or **Geist** via `google_fonts`, loaded once in the theme, not per-widget.
+- On Apple platforms let the **system font** carry it: `CupertinoTheme` uses SF by default, or set the Material `TextTheme` to the platform default. SF Pro can't be bundled via `google_fonts`; elsewhere use the family from the Direction, loaded once in the theme, not per-widget. **Inter** and **Geist** are the reflex choice, so use them only when the project already does or you can say why.
 - A small type scale in `TextTheme` (display / title / body / label), weights 400–500, 600 for rare emphasis. Hierarchy from size + color, not weight.
 - Figures use tabular lining (`fontFeatures: [FontFeature.tabularFigures()]`) and one format across the screen.
 - No italic for emphasis; no negative letter spacing on small text.
 
 ## 6. Layout (Flutter)
 
-- Keep sections and their order. Make it adapt, don't shrink: use `LayoutBuilder`, `MediaQuery`, `Flexible`/`Expanded`, and breakpoints (compact < 600, medium 600–840, expanded > 840).
-- Phone: single column in reading order, bottom nav ≤ 5 destinations (`NavigationBar` M3), `44×44` min touch targets.
+- Keep every feature, and arrange the sections by rank as in `references/adaptive-composition.md`. Make it adapt, don't shrink: the navigation follows the window (width and height), the content follows its pane through `LayoutBuilder`. Take the shell, split view and window test from `references/adaptive-code.md`, and keep the project's own breakpoints when it has them.
+- Phone: single column in reading order, bottom nav ≤ 5 destinations (`NavigationBar` M3), touch targets at least `48×48` dp (`44` on iOS).
 - Tablet/desktop/web: `NavigationRail` or a sidebar 240–280 wide + fluid content capped ~1200–1600. Never a phone column stretched across a desktop.
 - Lists are `ListView.builder` / `SliverList` + `CustomScrollView` for mixed content. One primary action per screen (a single `FloatingActionButton` or a primary button), not three.
 
 ## 7. Details (Flutter)
 
 - Nested radius: inner = outer − padding, min 4. Controls 8–10, cards 12–16, sheets 16–20 (`BorderRadius.circular`). Not everything a `StadiumBorder`.
+- `ColorScheme.fromSeed` tints everything it invents: a red brand gives brown buttons, pink text and pink chips. Take the roles from `scripts/palette.py --format flutter` and set `surfaceContainer*`, `secondaryContainer`, `onSurface` and `outlineVariant` yourself.
+- Ready widgets for the large redesign moves are in `examples/flutter/redesign_moves.dart`.
+- Depth: the levels from `references/tokens.md`. Material's own `elevation` gives one grey shadow with no edge, so keep it at 0 and decorate the surface once in a shared widget:
+
+```dart
+BoxDecoration raisedSurface(ColorScheme colors, {int level = 1, double radius = 14}) {
+  final dark = colors.brightness == Brightness.dark;
+  final shadow = dark ? Colors.black : colors.onSurface;
+  return BoxDecoration(
+    color: !dark ? colors.surfaceContainerLowest : level > 1 ? colors.surfaceContainerHigh : colors.surfaceContainerLow,
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(color: colors.onSurface.withValues(alpha: dark ? 0.10 : 0.08)),
+    boxShadow: switch (level) {
+      1 => [BoxShadow(color: shadow.withValues(alpha: dark ? 0.40 : 0.06), blurRadius: 4, offset: const Offset(0, 1))],
+      2 => [BoxShadow(color: shadow.withValues(alpha: dark ? 0.40 : 0.09), blurRadius: 18, offset: const Offset(0, 6))],
+      _ => [BoxShadow(color: shadow.withValues(alpha: dark ? 0.60 : 0.16), blurRadius: 40, offset: const Offset(0, 18))],
+    },
+  );
+}
+```
+
+  In a long list decorate the group, not every row, because each blurred shadow costs paint time.
 - Selected/active = a small surface step + hairline, via `WidgetStateProperty`, not a gradient+glow.
 - Focus and pressed states exist and stay in palette; keep a visible focus indicator for keyboard/switch access.
 - Charts: `fl_chart`, one accent per chart, muted grid, tabular mono labels. One main chart, everything else smaller and different in kind.
@@ -152,7 +174,7 @@ Pick the smallest set that does the job. Reasons given so you can justify or swa
 | Local key-value | `shared_preferences` | Small settings only. |
 | Local structured DB | `drift` (or `hive_ce` for simple boxes) | `drift` provides typed, reactive SQLite queries maintained for current Dart/AGP; `hive_ce` is the actively maintained community Hive fork (avoid unmaintained `isar` v3 on new AGP 8+ builds). |
 | Theming | `flex_color_scheme` | Balanced, accessible M3 light/dark schemes from a seed with sensible surface tints. |
-| Fonts | `google_fonts` | Inter/Geist for the Apple-adjacent feel; load once in the theme. |
+| Fonts | `google_fonts` | The family from the Direction, loaded once in the theme. Bundle the files for offline apps. |
 | Icons | `phosphor_flutter` or `lucide_icons_flutter` | One actively maintained vector line set; `cupertino_icons` for pure Cupertino. |
 | Images | `cached_network_image`, `flutter_svg`, `octo_image` | Caching, placeholders, SVG, size-aware decode. |
 | Charts | `fl_chart` | Line/bar/pie with full styling control for the "one crafted chart" rule. |
@@ -170,8 +192,9 @@ Avoid: `GetX` for new work (encourages global state and off-grid patterns), blan
 ## Apple-grade checklist (Flutter, in addition to `SKILL.md`)
 
 - [ ] One `ColorScheme` (light + dark) from a seed; no raw colors in widgets
-- [ ] System/Inter type via `TextTheme`; tabular figures; weights 400–600
-- [ ] Spacing from `AppSpacing`, 4/8 grid; `SafeArea` and touch targets ≥ 44
+- [ ] System or Direction font via `TextTheme`; tabular figures; weights 400–600
+- [ ] Spacing from `AppSpacing`, 4/8 grid; `SafeArea` and touch targets ≥ 48 (44 on iOS)
+- [ ] Window test from `adaptive-code.md` passes: small phone to ultrawide, landscape, RTL, 200% text
 - [ ] One line icon set; no emoji; icons inherit text-role color
 - [ ] `const` applied; long lists use `.builder`; rebuilds scoped; `RepaintBoundary` on heavy subtrees
 - [ ] Implicit animations + one curve; `Hero` only for true travel; no ambient loops

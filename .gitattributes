@@ -1,0 +1,3 @@
+# Bash and the data hashes need the same line endings on every system.
+*.sh text eol=lf
+*.csv text eol=lf

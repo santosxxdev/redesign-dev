@@ -16,6 +16,37 @@ Every screen gets **one primary focal zone**, **secondary supporting groups**, a
 - **Single primary CTA:** At most **one** filled accent action per screen. Do not duplicate the same action as both an `AppBar` action button and a `FloatingActionButton`, or two filled buttons side by side. Demote secondary actions to subtle tonal/outline buttons, icon buttons, or an overflow menu (`⋯`).
 - **Above-the-fold framing:** The first viewport must establish context (what screen this is), state (what needs attention), and primary action without a dead empty band or a wall of chrome.
 
+### Arrange before you style
+
+Do this on paper, before colors and components.
+
+1. **List everything** the screen shows and does, one line each.
+2. **Rank it.** 1 is what the user came for, 2 is what they need to decide, 3 is what they look up now and then. Only one thing is a 1.
+3. **Give space by rank.** Rank 1 takes the largest share of the first view. Rank 2 sits beside or right under it. Rank 3 goes behind a tab, a disclosure or a detail page.
+4. **Group by decision, not by data source.** What the user compares or changes together sits together, even when it comes from different endpoints.
+5. **Sketch two different structures** from the table below, not two versions of one. Pick one and say why in a sentence.
+
+| Composition | The screen is built around | Suits | On a phone |
+|---|---|---|---|
+| **Lead and ledger** | One large figure or sentence, then full-width rows that explain it | Balances, invoices, daily status | Same order, the lead stays short |
+| **Queue** | A list to work through and the item being decided | Approvals, inbox, visa files, support | List, then a pushed page with a fixed decision bar |
+| **Surface and inspector** | A map, canvas or document with a narrow panel of properties | Tracking, geofences, editors | Surface on top, panel as a draggable sheet |
+| **Timeline** | Time as the main axis, with now clearly marked | Trips, shifts, bookings, case history | Vertical line, past collapsed |
+| **Stages** | Work moving through steps, counted per step | Pipelines, orders, recruiting | One stage at a time with a switcher |
+| **Comparison** | Aligned columns, each label written once | Suppliers, quotes, plans, periods | Two columns at most, with a picker |
+| **Document** | One reading column, notes and actions in the margin | Contracts, reports, policies | Margin notes move under their paragraph |
+| **Index** | Dense type grouped by letter, date or place, no cards | Directories, catalogs, logs | Same rows, sticky group headings |
+| **Object first** | The thing itself, large: a ticket, a room, a product, a passport page | Booking, commerce, passes | Object fills the first view |
+
+Check the sketch four ways:
+
+- **Squint.** Blurred, one thing should lead. If three things are equally loud, rank again.
+- **Grayscale.** The order must still read without color.
+- **Swap the name.** Put another company's name on it. If it still fits, the composition came from habit, not from this product.
+- **Neighbours.** Open two other screens of the same product. Header, density, radii and controls match them. What may differ is the composition, because the job differs.
+
+To keep it from looking generated: make the lead at least twice the size of body text, let sections differ in width and density when their content differs, hold to two or three vertical alignment lines, and leave empty space where nothing is needed instead of adding a card to fill it.
+
 ### Card-Free Structural Alternatives
 
 Wrapping every piece of data in a bordered, shadowed card creates visual noise ("bento-box fatigue"). Reach for lighter structural dividers first, and reserve cards for genuinely independent interactive objects:
@@ -40,6 +71,8 @@ Internal spacing is always tighter than external spacing (`inner gap < card padd
 ---
 
 ## 2. Screen Archetype Blueprints
+
+These are starting points for common jobs, not templates. When the composition you chose above fits the job better, it wins.
 
 When redesigning an existing screen, preserve 100% of its business logic, state, and capabilities, while **freely restructuring its layout** to match the cleanest archetype for the user's job:
 
@@ -81,14 +114,28 @@ When redesigning an existing screen, preserve 100% of its business logic, state,
 
 ## 3. Adaptive Multi-Form-Factor Rules
 
-Design across four canonical width classes rather than hard-coding "mobile vs desktop":
+Design for the window, not the device. The same tablet can give the app a third of its screen, and a desktop window can be as narrow as a phone. If the project already has breakpoints, use them and keep their numbers. Otherwise use these five width classes. Working code is in [adaptive-code.md](adaptive-code.md).
 
 | Class | Width (`dp` / `px`) | Navigation Shell | Content Geometry | Overlays & Pickers |
 |---|---|---|---|---|
 | **Compact** | `< 600` (Phone portrait) | Bottom `NavigationBar` (`≤ 5` items) | Single column, `16px` gutters | Modal bottom sheet (`isScrollControlled` / sheet drawer) |
 | **Medium** | `600 – 839` (Foldable / Tablet portrait) | Collapsed `NavigationRail` (`72–80px`) | 1–2 columns, `24px` gutters, `maxWidth: 760` for forms | Centered dialog (`maxWidth: 480`) or modal side sheet |
-| **Expanded** | `840 – 1199` (Tablet landscape / Small laptop) | Expanded rail or `240px` sidebar | Asymmetric 2-column or master-detail split, `24–32px` gutters | Side sheet / popover / centered dialog (`maxWidth: 560`) |
-| **Large** | `≥ 1200` (Desktop) | `240–280px` persistent sidebar | Fluid workspace capped at `1200–1440px` (or full-bleed data table), `32px` gutters | Inline side inspector or anchored popover |
+| **Expanded** | `840 – 1199` (Tablet landscape / Small laptop) | Rail, or a `240px` sidebar when there is only one pane | Asymmetric 2-column or master-detail split, `24–32px` gutters | Side sheet / popover / centered dialog (`maxWidth: 560`) |
+| **Large** | `1200 – 1599` (Desktop) | `240–280px` persistent sidebar | Fluid workspace capped at `1200–1440px` (or full-bleed data table), `32px` gutters | Inline side inspector or anchored popover |
+| **Extra large** | `≥ 1600` (Wide monitor) | Same sidebar | Add a third pane that has a job (inspector, activity, preview) or cap the content. Never stretch rows or cards to fill | Same as Large |
+
+### Width is only half of it
+
+- **Short windows (height under `480`).** A phone on its side is about `844 × 390`, so by width alone it looks like a tablet. Give it a rail without labels, never a sidebar or a bottom bar. Let the header scroll away and put the primary action beside the content.
+- **Foldables.** With a hinge or a half-open posture, no text, button or dialog crosses the fold. Put the split between panes on it. Opened like a small laptop, content goes on the upper half and controls on the lower.
+- **Split screen and resizing.** Every screen works from `320` wide and about `400` tall. Rotating, unfolding or dragging the window keeps the scroll position, the open item and half-filled forms.
+- **Large text counts as a narrower window.** At 200%, a phone has room for half as much. Divide the width by the text scale before you decide on columns, and stack what no longer fits.
+- **Input is separate from size.** Tablets take a mouse and laptops have touch. Touch targets are at least `44pt` on iOS and web and `48dp` on Android, with `8` between them. A pointer adds hover, right click and tooltips. A keyboard adds a visible focus ring, a sensible tab order, Escape to close and arrows in lists. Nothing is reachable only by hover, swipe or long press.
+- **TV and watch**, only when the product ships there. TV: seen from three metres, body text from `24`, a clear focus state for the remote and `5%` margins at the edges. Watch: one figure or one action per view.
+
+### What changes with size
+
+Decide this per block and write it next to the wireframe: it **stays**, **moves** (panel to sheet), **folds** (tabs, disclosure), **swaps form** (table to rows) or **appears** (a third pane). Hiding a feature on phones is not an option on this list.
 
 ### Master-Detail & Split-Pane Transitions
 - On `< 840`, tapping a list item pushes a dedicated detail route.
@@ -100,7 +147,7 @@ Design across four canonical width classes rather than hard-coding "mobile vs de
 
 Most real-world UI bugs happen at the edges: small phones (`360px`), long Arabic/German translations, large system font scaling, and software keyboards.
 
-- **Flex & Row safety:** Every dynamic text child inside a horizontal `Row` / flex container **must** be wrapped in `Expanded` or `Flexible` with explicit `overflow: TextOverflow.ellipsis` (or switched to `Wrap` when chips/metadata can exceed one line).
+- **Flex & Row safety:** Every dynamic text child inside a horizontal `Row` / flex container **must** be wrapped in `Expanded` or `Flexible` (or switched to `Wrap` when chips/metadata can exceed one line). Names, amounts and status wrap to a second line, since a cut name cannot be told from its neighbour. Ellipsis is for previews and long notes.
 - **Theme-inherited button constraints:** In Flutter, check whether `ThemeData` sets `minimumSize: Size(double.infinity, ...)` on `ElevatedButton` / `OutlinedButton` before placing two buttons inside a `Row` — either wrap each button in `Expanded` or override `minimumSize: const Size(0, 44)`.
 - **Text scaling (`100% – 200%`) & Dynamic Type:** Never lock a text-bearing container to a tight fixed pixel height (e.g., `height: 38` on a card header) without allowing vertical growth; use `constraints: const BoxConstraints(minHeight: 44)` and vertical padding instead.
 - **Readable line measure:** Cap long-form prose and form inputs at `65–75ch` (`~680–840px` for forms) even on wide monitors so eyes do not travel across a `1400px` line.

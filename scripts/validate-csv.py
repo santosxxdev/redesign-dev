@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate Redesign-Dev CSV data files.
 
-Checks every CSV under src/redesign-dev/data for structural issues that
+Checks every CSV under data/ for structural issues that
 csv.DictReader otherwise accepts silently:
 - duplicate or blank header names
 - rows with too many fields (unquoted commas)
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = REPO_ROOT / "src" / "redesign-dev" / "data"
+DATA_DIR = REPO_ROOT / "data"
 
 # Every CSV under data/ is a runtime dataset loaded by core.py.
 # (Former reference-only notes design.csv/draft.csv were removed: they were
@@ -73,6 +73,10 @@ def main() -> int:
             continue
         checked += 1
         errors.extend(validate_file(path))
+
+    if not checked:
+        print(f"No CSV files found in {DATA_DIR}", file=sys.stderr)
+        return 2
 
     if errors:
         print("CSV validation failed:", file=sys.stderr)

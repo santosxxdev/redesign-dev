@@ -35,17 +35,23 @@ def load_json(path):
         raise SystemExit(f"Invalid JSON file {path}: {error}") from error
 
 
+def normalized_bytes(path):
+    # Git on Windows can check files out with CRLF. That is not a change.
+    return path.read_bytes().replace(b"\r\n", b"\n")
+
+
 def runtime_fingerprint():
     paths = [
         RUNTIME_DIR / "core.py",
         RUNTIME_DIR / "design_system.py",
         RUNTIME_DIR / "reasoning_contract.py",
+        RUNTIME_DIR / "design_review.py",
     ]
     paths += sorted(DATA_DIR.rglob("*.csv"))
     digest = hashlib.sha256()
     for path in paths:
         digest.update(path.relative_to(ROOT).as_posix().encode() + b"\0")
-        digest.update(path.read_bytes() + b"\0")
+        digest.update(normalized_bytes(path) + b"\0")
     return digest.hexdigest()
 
 
@@ -59,7 +65,7 @@ def oracle_fingerprint(cases_path=None):
     digest = hashlib.sha256()
     for path, logical_name in paths:
         digest.update(logical_name.encode() + b"\0")
-        digest.update(path.read_bytes() + b"\0")
+        digest.update(normalized_bytes(path) + b"\0")
     return digest.hexdigest()
 
 
@@ -213,6 +219,22 @@ def evaluate(fixture, oracle=None):
             "splits": splits, "cases": records}
 
 
+def changed_results(report, baseline):
+    """Cases whose outcome moved. Raw scores in diagnostics may drift freely."""
+    def outcome(record):
+        return {key: value for key, value in record.items() if key != "diagnostics"}
+    old = {record["id"]: outcome(record) for record in baseline["cases"]}
+    new = {record["id"]: outcome(record) for record in json.loads(json.dumps(report["cases"]))}
+    return sorted(key for key in old.keys() | new.keys() if old.get(key) != new.get(key))
+
+
+def refresh_fingerprints(path, manifest, runtime, oracle):
+    text = path.read_text(encoding="utf-8")
+    text = text.replace(manifest["runtimeFingerprint"], runtime)
+    text = text.replace(manifest["oracleFingerprint"], oracle)
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--cases", type=Path, default=FIXTURE_DIR / "relevance-cases.json")
@@ -221,7 +243,11 @@ def main():
     parser.add_argument("--split", choices=("all", "calibration", "held_out"), default="all")
     parser.add_argument("--write-baseline", type=Path)
     parser.add_argument("--no-thresholds", action="store_true")
+    parser.add_argument("--refresh-fingerprints", action="store_true",
+                        help="accept changed code or data, only if every result still equals the baseline")
     args = parser.parse_args()
+    if args.refresh_fingerprints and (args.split != "all" or args.no_thresholds):
+        parser.error("--refresh-fingerprints needs the full run with thresholds")
     fixture = load_json(args.cases)
     fingerprint = runtime_fingerprint()
     oracle = oracle_fingerprint(args.cases)
@@ -238,6 +264,14 @@ def main():
     print(json.dumps({key: report[key] for key in ("metrics", "samples", "splits")},
                      indent=2, sort_keys=True))
     manifest = load_json(args.thresholds)
+    if args.refresh_fingerprints:
+        moved = changed_results(report, load_json(args.baseline))
+        problems = moved or check_thresholds(report, manifest, "all")
+        if problems:
+            raise SystemExit("Fingerprints not refreshed, results differ from the baseline:\n- "
+                             + "\n- ".join(problems))
+        refresh_fingerprints(args.thresholds, manifest, fingerprint, oracle)
+        manifest = load_json(args.thresholds)
     manifest_errors = validate_manifest(manifest, fingerprint, oracle)
     if manifest_errors and not args.no_thresholds:
         raise SystemExit("Invalid threshold manifest:\n- " + "\n- ".join(manifest_errors))

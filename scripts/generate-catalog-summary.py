@@ -10,7 +10,7 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "src/redesign-dev/data"
+DATA = ROOT / "data"
 OUTPUT = DATA / "catalog-summary.json"
 
 
@@ -89,30 +89,6 @@ def build(verified_at):
     }
 
 
-def check_readme_counts(summary):
-    counts = summary["counts"]
-    exclusions = len(summary["pendingCandidates"])
-    expected = {
-        "README.md": (
-            f"**{counts['googleFonts']:,} approved Google Fonts**",
-            f"**{exclusions} review exclusions**",
-            f"**{counts['curatedIcons']} curated rows**",
-            f"**{counts['upstreamPhosphorIcons']:,}-icon upstream Phosphor manifest**",
-        ),
-        "README.zh.md": (
-            f"**{counts['googleFonts']:,} 个已批准的 Google Fonts**",
-            f"**{exclusions} 个待审核的排除项**",
-            f"**{counts['curatedIcons']} 条精选记录**",
-            f"**{counts['upstreamPhosphorIcons']:,}-icon Phosphor upstream manifest**",
-        ),
-    }
-    for name, tokens in expected.items():
-        text = (ROOT / name).read_text(encoding="utf-8")
-        missing = [token for token in tokens if token not in text]
-        if missing:
-            raise ValueError(f"{name} catalog counts are stale: {', '.join(missing)}")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verified-at")
@@ -131,7 +107,6 @@ def main():
         if args.check:
             if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != content:
                 raise ValueError("catalog-summary.json is stale; regenerate it")
-            check_readme_counts(summary)
         else:
             OUTPUT.write_text(content, encoding="utf-8")
     except (KeyError, OSError, ValueError, json.JSONDecodeError) as exc:

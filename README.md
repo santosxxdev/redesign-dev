@@ -36,9 +36,11 @@ existing screen.
 
 `redesign-dev` replaces generic AI reflexes with four concrete design systems:
 1. **Autonomous Design Direction (`references/design-lead.md`)** — Picks a **Creative Register** (*Architectural Precision*, *Tactile Spatial*, *Editorial Craft*, or *Instrument Console*), writes a 5-line Direction, and runs a Two-Altitude Category-Reflex Check before touching code.
-2. **Adaptive Multi-Device Composition (`references/adaptive-composition.md`)** — Replaces identical card walls with focal hierarchy, single primary CTA discipline, 6 screen archetypes, 4 responsive width classes (`Compact < 600`, `Medium 600–839`, `Expanded 840–1199`, `Large ≥ 1200`), and overflow proofing.
+2. **Adaptive Multi-Device Composition (`references/adaptive-composition.md`)** — Replaces identical card walls with focal hierarchy, single primary CTA discipline, 9 compositions to choose from, 6 screen archetypes, 5 width classes (`Compact < 600`, `Medium 600–839`, `Expanded 840–1199`, `Large 1200–1599`, `Extra large ≥ 1600`), rules for landscape phones, foldables, split screen and large text, and overflow proofing.
+   - **Bold redesign of an existing screen** (`references/redesign.md`): contract, three concepts, 15 moves, and `scripts/compare.mjs`, which puts old and new side by side and lists anything that was lost.
+   - **Consumer app boards, signature moments, finished parts and self-critique** (`references/app-showcase.md`, `signature.md`, `components.md`, `critique.md`) with worked designs in `examples/`, and `scripts/palette.py` for full light and dark color roles from one brand color.
 3. **Platform-Native Performance Paths (`flutter-path.md` & `web-path.md`)** — Locks existing project architecture (`flutter_bloc` or `flutter_riverpod` on Flutter; Next.js/React/Tailwind v4 on Web) and enforces 60/120fps Flutter rendering hygiene and Core Web Vitals (`CLS < 0.1`, `LCP < 2.5s`, `INP < 200ms`).
-4. **Searchable Local Design Intelligence (`scripts/search.py`)** — 80 styles, 192 product palettes & reasoning profiles, 74 font pairings, 105 icons, 17 GSAP presets, 25 chart types, 119 UX guidelines, and 22 stacks — all queryable offline via Python 3 stdlib.
+4. **Searchable Local Design Intelligence (`scripts/search.py`)** — 80 styles, 195 product palettes & reasoning profiles, 74 font pairings, 105 icons, 17 GSAP presets, 25 chart types, 119 UX guidelines, and 22 stacks — all queryable offline via Python 3 stdlib.
 
 ---
 
@@ -56,7 +58,26 @@ git clone https://github.com/santosxxdev/redesign-dev.git "$env:USERPROFILE\.gem
 git clone https://github.com/santosxxdev/redesign-dev.git ~/.gemini/config/skills/redesign-dev
 ```
 
-*(Requires **Python 3** with standard library only — zero pip dependencies. Also works in Claude Code at `~/.claude/skills/redesign-dev/`.)*
+For **Claude Code**, clone into its own skills folder instead:
+
+```bash
+# Windows (PowerShell)
+git clone https://github.com/santosxxdev/redesign-dev.git "$env:USERPROFILE\.claude\skills\redesign-dev"
+
+# macOS / Linux
+git clone https://github.com/santosxxdev/redesign-dev.git ~/.claude/skills/redesign-dev
+```
+
+*(Requires **Python 3** with standard library only, zero pip dependencies. The browser checks also need Node 22+ and Chrome or Edge.)*
+
+**Open your own project, not the skill folder,** then call the skill there. One line is enough:
+
+```text
+/redesign-dev اعمل إعادة تصميم للشاشة
+/redesign-dev @lib/features/home/home_page.dart
+```
+
+It finds the screen, redesigns it in your code and shows you the result, without stopping for approval.
 
 ### 2. How to Summon It in Antigravity
 
@@ -69,12 +90,12 @@ You can trigger `redesign-dev` in two ways inside Antigravity chat:
 
 ### 3. The Prompt Formula for Flagship-Level Screens
 
-To get the **strongest, most distinctive screen possible** inside a real project, give Antigravity four crisp inputs in one message:
+One line works. To steer the result, add any of these:
 
 1. **Target Screen(s):** Tag the exact file(s) with `@path/to/screen.dart` (or `.tsx`), or attach a screenshot of the current screen.
 2. **User's Core Job & Audience:** Who uses this screen and what is the #1 action they take in 3 seconds?
 3. **Hard Constraints:** Existing brand colors/theme to keep, Light + Dark mode, Arabic RTL / English LTR, Mobile + Tablet breakpoints, and zero changes to business logic/BLoC/API.
-4. **Execution Mode:** Say **"Show me the Design Brief & Wireframe first"** (if you want to approve the direction before code) OR **"Design and implement directly"** (for autonomous end-to-end delivery).
+4. **Execution Mode:** It implements directly by default. Say **"Show me the Design Brief & Wireframe first"** if you want to approve the direction before code.
 
 #### Ready-to-Use Antigravity Prompts
 
@@ -85,7 +106,6 @@ Redesign this admin branches screen to a flagship level.
 - Keep our existing BLoC cubit, l10n ARB keys, and brand colors (Light + Dark).
 - Restructure the visual hierarchy for Arabic RTL + English LTR across phone (360px) and tablet (1200px).
 - Eliminate clutter, enforce 4/8px rhythm, and keep 60/120fps Flutter performance.
-Show the 5-line Direction and ASCII wireframe first, then implement.
 
 # Flutter — Designing a Brand-New Screen from Scratch
 /redesign-dev
@@ -175,7 +195,7 @@ python scripts/search.py "rebuild list performance" --stack flutter
 - **Quiet chrome, one bright moment.** Color and richness live in one focal element (a map, a crafted chart, a real preview) while everything around it stays calm.
 - **Type and spacing do the structural work.** Strict `4/8px` grid, clear 4-level type scale, tabular figures, weights `400–600`, zero tracking on Arabic.
 - **One accent, independent Light + Dark contrast.** `≥ 4.5:1` text contrast in both themes; no hue gradients, gradient text, glows, side-stripe borders, or emoji chrome.
-- **Adaptive & overflow-proof.** Compact (`< 600`), Medium (`600–839`), Expanded (`840–1199`), and Large (`≥ 1200`) layouts with zero overflow at `360px` and `200%` text scaling.
+- **Adaptive & overflow-proof.** Compact (`< 600`), Medium (`600–839`), Expanded (`840–1199`), Large (`1200–1599`) and Extra large (`≥ 1600`) layouts with zero overflow at `320px` and `200%` text scaling.
 - **Performance is a release gate.** Flutter: `const`, `BlocSelector`/`select`, `ListView.builder`/`prototypeItem`, `RepaintBoundary`, size-decoded images, `Isolate.run`. Web: `CLS < 0.1`, `LCP < 2.5s`, `INP < 200ms`.
 
 ---
@@ -185,9 +205,11 @@ python scripts/search.py "rebuild list performance" --stack flutter
 ```text
 redesign-dev/
 ├── SKILL.md                       autonomous 6-step designer flow, pointers, nine passes
+├── examples/              # Worked designs, a before and after pair, and Flutter widgets
 ├── references/
 │   ├── design-lead.md             Creative Registers, 5-line Direction, reflex check, 2026 anti-AI calibration
-│   ├── adaptive-composition.md    focal hierarchy, 6 screen archetypes, 4 breakpoints, overflow proofing
+│   ├── adaptive-composition.md    ranking content, 9 compositions, 6 archetypes, every window size
+│   ├── adaptive-code.md           tested Flutter and CSS layout code, plus the window test
 │   ├── flutter-path.md            Flutter BLoC/Riverpod lock, M3 tokens, packages, 60/120fps engineering gate
 │   ├── web-path.md                web tokens, packages, Core Web Vitals gate
 │   ├── quick-reference.md         full UX rule text (119 guidelines)
@@ -197,7 +219,7 @@ redesign-dev/
 │   ├── visuals.md · refs.md · effects.md    hero visuals, studio gallery & code treatments
 │   ├── rtl.md · cjk.md            right-to-left (Arabic/Hebrew/Persian/Urdu) and CJK rules
 │   └── story-video.md             animated before/after redline story video pipeline
-├── scripts/                       search engine (search.py), tests (178 passing), story-video pipeline
+├── scripts/                       search engine (search.py), every-screen check (screens.mjs), page snapshot, story video, and check.py, which runs every test at once
 ├── data/                          searchable catalogs (CSV/JSON)
 └── templates/                     platform packaging
 ```

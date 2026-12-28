@@ -1,0 +1,59 @@
+<!doctype html>
+<!--
+Before. Four screens as they are often handed over: correct, complete and forgettable.
+Compare with redesign-after.html, which keeps every action and figure.
+-->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four plain screens</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Figtree:wght@300;400;500;600;700&display=swap">
+<style>
+:root{--board:#e4e5e8;--r-btn:8px;--r-card:8px;--star:#c98a1b;--accent-ink:#0b57c5;--page:#f8f9fa;--font:system-ui}*{box-sizing:border-box}body,h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}img{display:block;object-fit:cover}
+button,input{font:inherit;color:inherit;border:0;background:none;padding:0}button{cursor:pointer;transition:transform .15s}button:active{transform:scale(.97)}a{color:inherit;text-decoration:none}p{text-wrap:pretty}
+:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+body{font:400 0.875rem/1.45 var(--font);color:var(--ink-1);background:var(--board)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,375px),375px));gap:40px;justify-content:center;padding:48px 24px;max-width:2200px;margin:auto}
+.phone{position:relative;display:flex;flex-direction:column;min-height:812px;background:var(--page);border-radius:40px;overflow:hidden;box-shadow:0 0 0 1px rgb(0 0 0/.08),0 24px 60px rgb(0 0 0/.18);isolation:isolate}
+.body{flex:1;display:flex;flex-direction:column;gap:24px;padding:24px 20px 20px}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.star{width:14px;height:14px;fill:var(--star);flex:none;display:inline-block;vertical-align:-2px;margin-inline-end:4px}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;width:100%;padding:8px 20px;border-radius:var(--r-btn);background:var(--accent);color:var(--on-accent);font-weight:600;font-size:1rem;box-shadow:inset 0 1px 0 rgb(255 255 255/.16),0 1px 2px rgb(0 0 0/.2)}
+.cta.quiet{background:var(--card);color:var(--ink-1);box-shadow:var(--depth-1)}
+.round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:var(--depth-1);flex:none}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1;min-width:0}.top{display:flex;align-items:center;gap:12px;min-height:44px}.top h1{font-size:1.125rem;font-weight:600;flex:1}
+.card{background:var(--card);border-radius:var(--r-card);box-shadow:var(--depth-1)}
+.sub{color:var(--ink-2);font-size:0.875rem}.meta{color:var(--ink-3);font-size:0.8125rem}.num{font-variant-numeric:tabular-nums}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.head h2,h2{font-size:1.125rem;font-weight:600}.head a{min-height:44px;min-width:44px;justify-content:flex-end;display:inline-flex;align-items:center;margin-block:-11px;color:var(--accent-ink);font-size:0.875rem;font-weight:500}
+.field{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 16px;border-radius:var(--r-btn);background:var(--card);box-shadow:var(--depth-1);color:var(--ink-3)}
+.nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:8px 12px 20px;background:var(--card);border-top:1px solid var(--line)}
+.nav a{display:grid;justify-items:center;align-content:center;gap:4px;min-height:52px;font-size:0.75rem;color:var(--ink-3)}.nav .on{color:var(--accent-ink);font-weight:600}.nav .on .ic{fill:var(--accent-soft)}
+.dock{padding:14px 20px 24px;background:var(--card);box-shadow:0 -1px 0 var(--line),0 -8px 24px rgb(0 0 0/.06);display:flex;align-items:center;gap:16px;margin-top:auto}
+.sheet{position:relative;background:var(--page);box-shadow:0 -1px 0 rgb(0 0 0/.06),0 -10px 30px rgb(0 0 0/.12);border-radius:28px 28px 0 0;margin-top:-28px;padding:24px 20px;display:flex;flex-direction:column;gap:20px;flex:1}
+.pills{display:flex;gap:8px;flex-wrap:wrap}.pill{min-height:44px;padding:0 16px;border-radius:var(--r-btn);background:var(--card);box-shadow:var(--depth-1);font-weight:500;font-size:0.875rem}.pill.on{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.steps li{position:relative;text-align:center;font-size:0.75rem;color:var(--ink-3);padding-top:26px;line-height:1.35}.steps li::before{content:"";position:absolute;top:4px;inset-inline-start:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:var(--line-strong);z-index:1}
+.steps li::after{content:"";position:absolute;top:9px;height:2px;width:100%;inset-inline-end:50%;background:var(--line)}.steps li:first-child::after{display:none}.steps .ok{color:var(--ink-1)}.steps :is(.ok,.at)::before,.steps :is(.ok,.at)::after{background:var(--mark)}.steps .at{color:var(--ink-1);font-weight:600}.steps .at::before{box-shadow:0 0 0 5px var(--accent-soft)}
+.map{display:block;width:100%;background:var(--m-land)}
+@media (max-width:440px){.board{padding:0;gap:12px}.phone{border-radius:0;box-shadow:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.phone{background:#f8f9fa;color:#212529}.b{padding:20px 16px;display:grid;gap:14px;align-content:start;flex:1}.b h1{font-size:1.25rem;font-weight:600;text-align:center}.c{background:#fff;border:1px solid #dee2e6;border-radius:8px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}.c.col{display:grid}.bt{background:#0d5fd8;color:#fff;border-radius:8px;min-height:48px;padding:0 16px;font-weight:500}.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.b .sub,.b .meta{color:#5c636a}.b input:not([type=checkbox]),.b select{width:100%;min-height:48px;border:1px solid #8a9097;border-radius:8px;padding:0 12px;background:#fff;font-size:1rem}.b label{display:grid;gap:6px}.b input[type=checkbox]{width:44px;height:44px}.b img{width:100%;height:200px;border-radius:8px}.lk{color:#0b57c5;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}.pray,.pay{--font:"IBM Plex Sans Arabic",system-ui,sans-serif;font-family:var(--font);font-size:1rem;line-height:1.6;}.plan,.stay{--font:Figtree,system-ui,sans-serif;font-family:var(--font);}
+</style>
+</head>
+<body>
+<main class="board">
+<section dir="rtl" lang="ar" class="phone pray" aria-label="مواقيت الصلاة">
+<div class="b"><h1>مواقيت الصلاة</h1><div class="c"><span>القاهرة</span><button class="lk">تغيير المدينة</button></div><div class="c"><span>الفجر</span><span class="num">5:16</span></div><div class="c"><span>الظهر</span><span class="num">11:57</span></div><div class="c"><span>العصر</span><span class="num">2:46</span></div><div class="c"><span>المغرب</span><span class="num">5:03</span></div><div class="c"><span>العشاء</span><span class="num">6:26</span></div><div class="c"><span>باقي على العصر</span><span>42 دقيقة</span></div><label class="c">تنبيه الأذان <input type="checkbox" checked></label><div class="c"><span>صلوات اليوم</span><span>2 من 5</span></div><button class="bt">اتجاه القبلة</button><button class="bt">سجل الصلوات</button></div>
+</section>
+<section dir="rtl" lang="ar" class="phone pay" aria-label="المحفظة">
+<div class="b"><h1>المحفظة</h1><div class="c"><span>أهلًا أحمد</span><button class="lk">الإشعارات</button></div><div class="c">الرصيد <b class="num">12,480.50 ج.م</b></div><div class="g"><div class="c"><span>دخل</span><span class="num">18,000</span></div><div class="c"><span>مصروف</span><span class="num">5,519.50</span></div></div><div class="g"><button class="bt">تحويل</button><button class="bt">استلام</button><button class="bt">فواتير</button><button class="bt">شحن</button></div><div class="c"><b>العمليات</b><button class="lk">الكل</button></div><div class="c"><span>سوبر ماركت سعودي<br><span class="meta">اليوم 1:20</span></span><bdi class="num" dir="ltr">- 640.00</bdi></div><div class="c"><span>فاتورة كهرباء<br><span class="meta">أمس</span></span><bdi class="num" dir="ltr">- 412.50</bdi></div><div class="c"><span>تحويل من منى<br><span class="meta">أمس</span></span><bdi class="num" dir="ltr">+ 1,500.00</bdi></div><div class="c"><span>قهوة<br><span class="meta">الجمعة</span></span><bdi class="num" dir="ltr">- 85.00</bdi></div></div>
+</section>
+<section class="phone plan" aria-label="Your plan">
+<div class="b"><h1>Your plan</h1><p class="sub" style="text-align:center">Step 2 of 3</p><label>Weight (kg)<input type="number" value="54"></label><label>Age<input type="number" value="36"></label><label>Goal<select><option>Get fitter</option><option>Lose weight</option><option>Gain muscle</option></select></label><button class="bt">Next</button><button class="lk">Back</button></div>
+</section>
+<section class="phone stay" aria-label="Palm House">
+<div class="b"><h1>Palm House</h1><img class="" src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&amp;q=75&amp;auto=format&amp;fit=crop" alt="Wooden hotel with a pool"><div class="c"><span>El Quseir, 80 m from the sea</span></div><div class="g"><div class="c"><span>Check in</span><span class="num">Thu 8</span></div><div class="c"><span>Check out</span><span class="num">Sun 11</span></div></div><div class="c"><span>Guests</span><span class="num">2</span></div><div class="c col"><b>Included</b><span class="sub">Breakfast, Pool, Wi-Fi</span></div><div class="c"><span>Hosted by Nadia</span><button class="lk">Call Nadia</button></div><div class="c"><span>3 nights</span><span class="num">EGP 6,300</span></div><button class="bt">Book</button><button class="lk">Save</button></div>
+</section>
+</main>
+</body>
+</html>

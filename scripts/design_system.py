@@ -24,6 +24,7 @@ import io
 import tempfile
 from datetime import datetime
 from pathlib import Path
+from design_review import review_design_system
 from core import search, DATA_DIR
 from reasoning_contract import apply_decision_rules, parse_decision_rules
 
@@ -124,6 +125,25 @@ _DARK_ANTI_PATTERN_MARKERS = ("dark mode", "dark modes", "dark theme")
 # #1F2937 (the lightest dark background in colors.csv) sits at ~0.026 and
 # #E8ECF1 (the darkest light background) at ~0.79, so the gap is wide.
 _DARK_BACKGROUND_MAX_LUMINANCE = 0.18
+
+
+# A pairing drawn for one script is wrong for a product that never named it.
+_SCRIPT_FONT = re.compile(
+    r"\b(Thai|Arabic|Hebrew|Devanagari|Bengali|Tamil|Khmer|Lao|Myanmar|Georgian|Armenian|JP|KR|SC|TC|HK)$")
+_SCRIPT_WORDS = {"JP": "japanese", "KR": "korean", "SC": "chinese", "TC": "chinese", "HK": "chinese"}
+
+
+def _fits_script(pairing: dict, query: str) -> bool:
+    for key in ("Heading Font", "Body Font"):
+        name = pairing.get(key, "")
+        script = _SCRIPT_FONT.search(name)
+        # "Playfair Display SC" is small caps, "Noto Sans SC" is Chinese.
+        if not script or (script[1] == "SC" and not name.startswith(("Noto", "ZCOOL"))):
+            continue
+        word = _SCRIPT_WORDS.get(script[1], script[1].lower())
+        if word not in query.lower() and not (word in ("arabic", "hebrew") and "rtl" in query.lower()):
+            return False
+    return True
 
 
 def _relative_luminance(hex_color: str):
@@ -517,7 +537,7 @@ class DesignSystemGenerator:
         # style ship with a light background.
         color_mode = reasoning.get("preferred_mode") or _resolve_color_mode(query, best_style)
         best_color = _select_palette_for_mode(color_results, color_mode, category)
-        best_typography = typography_results[0] if typography_results else {}
+        best_typography = next((row for row in typography_results if _fits_script(row, query)), {})
         best_landing = next(
             (row for row in landing_results
              if row.get("Pattern Name") == reasoning.get("pattern")),
@@ -543,7 +563,7 @@ class DesignSystemGenerator:
         reasoning_effects = reasoning.get("key_effects", "")
         combined_effects = style_effects if style_effects else reasoning_effects
 
-        return {
+        system = {
             "project_name": project_name or query.upper(),
             "category": category,
             "pattern": {
@@ -627,6 +647,8 @@ class DesignSystemGenerator:
             "motion_snippet": motion_snippet,
             "spacing_scale": density_info["spacing"] if density_info else None,
         }
+        system["review"] = review_design_system(system, query)
+        return system
 
 
 # ============ OUTPUT FORMATTERS ============
@@ -722,6 +744,11 @@ def format_ascii_box(design_system: dict) -> str:
             lines.append(f"│  Motion:   {dials['motion']}/10 — {dials['motion_label']}".ljust(BOX_WIDTH) + "│")
         if dials.get("density") is not None:
             lines.append(f"│  Density:  {dials['density']}/10 — {dials['density_label']}".ljust(BOX_WIDTH) + "│")
+
+    if design_system.get("review"):
+        lines.append(section_header("READ FIRST: CHANGE THESE", BOX_WIDTH))
+        for note in design_system["review"]:
+            add_wrapped(f"- {note}", "│  ")
 
     # Pattern section
     lines.append(section_header("PATTERN", BOX_WIDTH))
@@ -839,6 +866,11 @@ def format_markdown(design_system: dict) -> str:
             lines.append(f"- **Motion:** {dials['motion']}/10 — {dials['motion_label']}")
         if dials.get("density") is not None:
             lines.append(f"- **Density:** {dials['density']}/10 — {dials['density_label']}")
+        lines.append("")
+
+    if design_system.get("review"):
+        lines.append("### Read First: Change These")
+        lines.extend(f"- {note}" for note in design_system["review"])
         lines.append("")
 
     # Pattern section
@@ -1140,6 +1172,12 @@ def format_master_md(design_system: dict) -> str:
     lines.append("---")
     lines.append("")
     
+    if design_system.get("review"):
+        lines.append("## Read First: Change These")
+        lines.append("")
+        lines.extend(f"- {note}" for note in design_system["review"])
+        lines.append("")
+
     # Global Rules section
     lines.append("## Global Rules")
     lines.append("")

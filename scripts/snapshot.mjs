@@ -1,7 +1,9 @@
-import { createRequire } from "node:module";
-import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+// Saves a live page as one still HTML file, plus a picture of it.
+// Needs Node 22+ and an installed Chrome, Edge or Chromium. Nothing to install.
+import { lstatSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { openBrowser, wait } from "./browser.mjs";
 
 const usage = "usage: node snapshot.mjs <url or local file> <out.html> [pass label] [--dark | --light] [--width 1440] [--height 810]";
 const args = process.argv.slice(2);
@@ -29,10 +31,13 @@ for (let i = 0; i < args.length; i++) {
     else height = size("height", value);
   } else if (!arg.startsWith("--")) {
     positionals.push(arg);
+  } else if (arg !== "--dark" && arg !== "--light") {
+    console.error(`unknown option ${arg}\n\n${usage}`);
+    process.exit(1);
   }
 }
 const [url, out, label] = positionals;
-const scheme = args.includes("--dark") ? "dark" : args.includes("--light") ? "light" : "no-preference";
+const scheme = args.includes("--dark") ? "dark" : args.includes("--light") ? "light" : "";
 if (!url || !out) {
   console.error(usage);
   process.exit(1);
@@ -48,62 +53,30 @@ if (!onDisk && (windowsDrivePath || !/^[a-z][a-z\d+.-]*:/i.test(url))) {
 }
 const target = onDisk ? pathToFileURL(resolve(url)).href : url;
 
-async function browserKit() {
-  for (const name of ["playwright", "playwright-core"]) {
-    try {
-      return await import(name);
-    } catch {}
-    try {
-      return createRequire(join(process.cwd(), "package.json"))(name);
-    } catch {}
-  }
-  console.error("Playwright is not installed. In your project, run `npm install -D playwright` followed by `npx playwright install chromium`.");
-  process.exit(1);
-}
-
 const insideDirectory = (root, path) => {
   const subpath = relative(root, path);
   return subpath !== ".." && !subpath.startsWith(`..${sep}`) && !isAbsolute(subpath);
 };
 
-const chrome = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((path) => path && existsSync(path));
-const { chromium } = await browserKit();
-const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
+let browser;
 try {
-  const page = await browser.newPage({ viewport: { width: Number(width), height: Number(height) }, colorScheme: scheme });
-  await page.goto(target, { waitUntil: "networkidle" });
-  await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(600);
-  await page.evaluate(async () => {
-    const pause = (ms) => new Promise((done) => setTimeout(done, ms));
-    const root = document.scrollingElement || document.documentElement;
-    let last = root.scrollHeight;
-    for (let step = 0; step < 30 && root.scrollTop < 20_000; step++) {
-      window.scrollBy(0, window.innerHeight);
-      await pause(150);
-      const grown = root.scrollHeight;
-      if (grown <= last && root.scrollTop + window.innerHeight >= grown) break;
-      last = grown;
-    }
-    window.scrollTo(0, 0);
-    const loaded = (image) =>
-      new Promise((done) => {
-        image.addEventListener("load", done, { once: true });
-        image.addEventListener("error", done, { once: true });
-      });
-    const pending = [...document.images].filter((image) => !image.complete);
-    await Promise.race([Promise.all(pending.map(loaded)), pause(5000)]);
-  });
+  browser = await openBrowser();
+  await browser.viewport({ width, height });
+  await browser.media({ scheme });
+  const { slow } = await browser.goto(target, { timeout: 30000 });
+  if (slow) console.warn("warning: the page was still loading after 30 seconds, so parts of it may be missing");
+  await browser.wake();
+  await wait(600);
   // Chromium cannot fetch local sheets from page JavaScript. Only read
   // linked CSS inside the directory of the local input chosen by the caller.
   const fileStyles = {};
   const source = new URL(target);
   source.hash = "";
   const stylesheetLinks = 'link[rel~="stylesheet" i][href]';
-  if (source.protocol === "file:" && !source.hostname && new URL(page.url()).href.split("#")[0] === source.href) {
+  if (source.protocol === "file:" && !source.hostname && new URL(await browser.evaluate("location.href")).href.split("#")[0] === source.href) {
     const directory = dirname(fileURLToPath(source));
     const root = realpathSync(directory);
-    const hrefs = await page.locator(stylesheetLinks).evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    const hrefs = await browser.evaluate((selector) => [...document.querySelectorAll(selector)].map((link) => link.getAttribute("href")), stylesheetLinks);
     for (const href of hrefs) {
       try {
         const resource = new URL(href, source);
@@ -120,7 +93,7 @@ try {
       } catch {}
     }
   }
-  const html = await page.evaluate(async ([label, scheme, fileStyles, stylesheetLinks]) => {
+  const html = await browser.evaluate(async (label, scheme, fileStyles, stylesheetLinks) => {
     const LIMIT = 3_000_000;
     const absolute = (value, base = location.href) => {
       try {
@@ -242,12 +215,14 @@ try {
       copy.querySelector("head").prepend(meta);
     }
     return "<!doctype html>\n" + copy.outerHTML;
-  }, [label ?? "", scheme, fileStyles, stylesheetLinks]);
+  }, label ?? "", scheme, fileStyles, stylesheetLinks);
   mkdirSync(dirname(resolve(out)), { recursive: true });
   writeFileSync(resolve(out), html);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: resolve(out).replace(/\.html?$/, "") + ".live.png" });
+  await browser.screenshot(resolve(out).replace(/\.html?$/, "") + ".live.png");
   console.log(`saved ${resolve(out)}${label ? ` as ${label}` : ""}`);
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
 } finally {
-  await browser.close();
+  await browser?.close();
 }

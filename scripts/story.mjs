@@ -1,15 +1,24 @@
-import { createRequire } from "node:module";
+// Renders a story page to an MP4, or plays it live with --play.
+// Needs Node 22+ and an installed Chrome, Edge or Chromium, and ffmpeg for the MP4.
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { availableParallelism, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
+import { openBrowser, wait } from "./browser.mjs";
 import { contentType, decodeStoryPath, resolveStoryFile } from "./story-path.mjs";
 
-const usage = "usage: node story.mjs <story.html> <out.mp4> [--wide], or node story.mjs <story.html> --play to watch it live in a browser window";
+const usage = "usage: node story.mjs <story.html> <out.mp4> [--wide] [--draft], or node story.mjs <story.html> --play to watch it live in a browser window";
 const args = process.argv.slice(2);
 const [input, out] = args.filter((arg) => !arg.startsWith("--"));
 const wide = args.includes("--wide");
 const play = args.includes("--play");
+const draft = args.includes("--draft");
+const unknown = args.find((arg) => arg.startsWith("--") && !["--wide", "--play", "--draft"].includes(arg));
+if (unknown) {
+  console.error(`unknown option ${unknown}\n\n${usage}`);
+  process.exit(1);
+}
 if (!input || (!out && !play)) {
   console.error(usage);
   process.exit(1);
@@ -17,19 +26,6 @@ if (!input || (!out && !play)) {
 const file = resolve(input);
 if (!statSync(file, { throwIfNoEntry: false })?.isFile()) {
   console.error(`no story file at ${file}`);
-  process.exit(1);
-}
-
-async function browserKit() {
-  for (const name of ["playwright", "playwright-core"]) {
-    try {
-      return await import(name);
-    } catch {}
-    try {
-      return createRequire(join(process.cwd(), "package.json"))(name);
-    } catch {}
-  }
-  console.error("Playwright is not installed. In your project, run `npm install -D playwright` followed by `npx playwright install chromium`.");
   process.exit(1);
 }
 
@@ -67,7 +63,7 @@ if (!play) {
   try {
     execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
   } catch {
-    console.error("ffmpeg is not installed. Install it to render the video, for example `brew install ffmpeg`.");
+    console.error("ffmpeg is not installed. Install it to render the video: `winget install Gyan.FFmpeg` on Windows, `brew install ffmpeg` on a Mac.");
     process.exit(1);
   }
 }
@@ -175,7 +171,11 @@ const runtime = `
     const walk = (el) => {
       [...el.childNodes].forEach((child) => {
         if (child.nodeType === 3) {
-          const frag = document.createDocumentFragment();
+          // Each word becomes its own box, and boxes follow the direction around them,
+          // so Arabic or Hebrew on a left to right page needs its own direction here.
+          const rtl = /^[^\\p{L}]*[\\u0590-\\u08FF\\uFB1D-\\uFDFF\\uFE70-\\uFEFF]/u.test(child.textContent);
+          const frag = rtl ? document.createElement("bdi") : document.createDocumentFragment();
+          if (rtl) frag.dir = "rtl";
           child.textContent.split(/(\\s+)/).forEach((part) => {
             if (!part) return;
             if (/^\\s+$/.test(part)) return frag.appendChild(document.createTextNode(part));
@@ -303,7 +303,26 @@ const runtime = `
   }
 
   const kinds = { audit, spacing, details };
-  const managed = new WeakMap();
+  const managed = new WeakSet();
+  const running = new Map();
+  // Stops every new animation at its first moment, before real time can move it.
+  // Without this two renders of one story differ. Playing live leaves them alone.
+  function hold(start) {
+    let any = false;
+    while (stepping) {
+      const fresh = [...document.getAnimations(), ...window.parent.document.getAnimations()]
+        .filter((animation) => !managed.has(animation) && animation.playState === "running");
+      if (!fresh.length) break;
+      any = true;
+      for (const animation of fresh) {
+        managed.add(animation);
+        running.set(animation, start);
+        animation.pause();
+        animation.currentTime = 0;
+      }
+    }
+    return any;
+  }
   let current = null;
   let stepping = false;
 
@@ -348,21 +367,27 @@ const runtime = `
     },
     tick(ms) {
       stepping = true;
-      for (const animation of [...document.getAnimations(), ...window.parent.document.getAnimations()]) {
-        if (!managed.has(animation)) {
-          if (animation.playState !== "running") continue;
-          managed.set(animation, ms);
-          animation.pause();
-        }
-        const time = ms - managed.get(animation);
+      let moving = false;
+      for (const [animation, start] of running) {
+        if (start === null) running.set(animation, ms);
+        const time = ms - running.get(animation);
         const end = animation.effect ? animation.effect.getComputedTiming().endTime : Infinity;
-        if (Number.isFinite(end) && time >= end) animation.finish();
-        else animation.currentTime = time;
+        if (Number.isFinite(end) && time >= end) {
+          animation.finish();
+          running.delete(animation);
+        } else {
+          animation.currentTime = time;
+          moving = true;
+        }
       }
+      // A color that changes on a parent starts new transitions in its children.
+      if (hold(ms)) moving = true;
       if (current) current();
+      return moving;
     },
     step(k) {
       document.documentElement.classList.add("s" + k);
+      hold(null);
     },
     show(kind) {
       const node = layer();
@@ -373,12 +398,15 @@ const runtime = `
       if (current) current();
       node.offsetHeight;
       node.classList.add("s-on");
+      hold(null);
     },
     settle() {
       layer().classList.add("s-on", "s-fixed");
+      hold(null);
     },
     clear() {
       layer().classList.remove("s-on");
+      hold(null);
     },
   };
 })();
@@ -405,25 +433,32 @@ const server = createServer((request, response) => {
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const FPS = 60;
+// A draft is for checking the steps: fewer frames at half the size.
+const FPS = draft ? 15 : 60;
+const SCALE = draft ? 1 : 2;
 const LENGTH = 10;
-const frames = join(root, ".story-frames");
+// Its own folder, so two renders side by side do not share frames.
+const frames = play ? "" : mkdtempSync(join(tmpdir(), "redesign-story-"));
 if (!play) {
-  rmSync(frames, { recursive: true, force: true });
-  mkdirSync(frames, { recursive: true });
   mkdirSync(dirname(resolve(out)), { recursive: true });
 }
 
-const chrome = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((path) => path && existsSync(path));
-const { chromium } = await browserKit();
-const browser = await chromium.launch({ ...(chrome ? { executablePath: chrome } : {}), headless: !play });
-const sleep = (ms) => new Promise((done) => setTimeout(done, Math.max(0, ms)));
+const browsers = [];
 let total = 0;
-try {
-  const page = await browser.newPage(play ? { viewport: { width: Math.round(FRAME.width * VIEW), height: Math.round(FRAME.height * VIEW) } } : { viewport: FRAME, deviceScaleFactor: 2 });
-  await page.goto(`${base}/__stage.html`, { waitUntil: "networkidle" });
-  const frame = page.frames().find((item) => item !== page.mainFrame());
-  await frame.waitForLoadState("networkidle");
+
+// Opens the story in its own browser, ready to play from the start.
+async function openStory() {
+  const view = { width: Math.round(FRAME.width * VIEW), height: Math.round(FRAME.height * VIEW) };
+  const browser = await openBrowser(play ? { headless: false, width: view.width + 16, height: view.height + 40 } : {});
+  browsers.push(browser);
+  if (!play) await browser.viewport({ ...FRAME, scale: SCALE });
+  const opened = await browser.goto(`${base}/__stage.html`, { timeout: 30000 });
+  if (opened.slow) warn("the story was still loading after 30 seconds, so parts of it may be missing");
+  // The story sits in a frame of the same origin, so run code inside that frame.
+  const frame = {
+    evaluate: (code, ...values) => browser.evaluate(
+      (code, values) => document.getElementById("page").contentWindow.eval(`(${code})`)(...values), String(code), values),
+  };
   await frame.evaluate(async () => {
     const families = new Set();
     for (const sheet of document.styleSheets) {
@@ -441,13 +476,15 @@ try {
     await Promise.all([...families].flatMap((family) => [400, 500, 600, 700, 800].map((weight) => document.fonts.load(`${weight} 16px "${family}"`).catch(() => null))));
     await document.fonts.ready;
   });
-  await frame.addStyleTag({ content: `html { padding: ${padTop}px ${padRight}px 0 ${padLeft}px !important; }` });
-  await frame.addScriptTag({ content: runtime });
-  await frame.evaluate(() => window.__story.install());
-  await page.waitForTimeout(300);
+  await frame.evaluate((css, code) => {
+    document.head.appendChild(Object.assign(document.createElement("style"), { textContent: css }));
+    document.head.appendChild(Object.assign(document.createElement("script"), { textContent: code }));
+  }, `html { padding: ${padTop}px ${padRight}px 0 ${padLeft}px !important; }`, runtime);
+  await frame.evaluate(() => { window.__story.install(); });
+  await wait(300);
 
   const slop = await frame.evaluate(() => document.querySelectorAll("[data-slop]").length);
-  const call = (name, value) => () => frame.evaluate(([name, value]) => window.__story[name](value), [name, value]);
+  const call = (name, value) => () => frame.evaluate((name, value) => { window.__story[name](value); }, name, value);
   const plan = [];
   const at = (time, run) => plan.push({ time, run });
   let cursor = 0.5;
@@ -472,42 +509,70 @@ try {
   });
   total = cursor + 1.6;
   plan.sort((a, b) => a.time - b.time);
-
-  if (play) {
-    console.log("playing in the browser window, close it to stop");
-    while (browser.isConnected()) {
-      await frame.evaluate(() => window.__story.reset());
-      await sleep(400);
-      const begin = Date.now();
-      for (const { time, run } of plan) {
-        await sleep(begin + time * 1000 - Date.now());
-        await run();
-      }
-      await sleep(begin + total * 1000 - Date.now());
-    }
-  } else {
-    let next = 0;
-    for (let index = 0; index <= Math.round(total * FPS); index++) {
-      const now = index / FPS;
-      while (next < plan.length && plan[next].time <= now + 1e-6) await plan[next++].run();
-      await frame.evaluate((ms) => window.__story.tick(ms), now * 1000);
-      await page.screenshot({ path: join(frames, `f-${String(index).padStart(5, "0")}.jpg`), type: "jpeg", quality: 92 });
-    }
-  }
-} catch (error) {
-  if (!play) {
-    rmSync(frames, { recursive: true, force: true });
-    throw error;
-  }
-  if (browser.isConnected()) console.error(error);
-} finally {
-  await browser.close().catch(() => {});
-  server.close();
+  return { browser, frame, plan };
 }
-if (play) process.exit(0);
+
+const picture = (index) => join(frames, `f-${String(index).padStart(5, "0")}.jpg`);
+
+// Plays every frame but only photographs its own share, because the picture is
+// the slow part. Every browser steps through the same clock, so shares line up.
+async function photograph({ browser, frame, plan }, share, shares) {
+  const count = Math.round(total * FPS) + 1;
+  const repeats = [];
+  let next = 0;
+  let still = false;
+  for (let index = 0; index < count; index++) {
+    const now = index / FPS;
+    let changed = false;
+    while (next < plan.length && plan[next].time <= now + 1e-6) {
+      await plan[next++].run();
+      changed = true;
+    }
+    const moving = await frame.evaluate((ms) => window.__story.tick(ms), now * 1000);
+    // Nothing moves between steps, so those frames repeat the last picture.
+    if (still && !changed && !moving) repeats.push(index);
+    else if (index % shares === share) await browser.screenshot(picture(index), { type: "jpeg", quality: 92 });
+    still = !changed && !moving;
+  }
+  return repeats;
+}
 
 try {
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(frames, "f-%05d.jpg"), "-vf", `scale=${FRAME.width * 2}:${FRAME.height * 2}:flags=lanczos`, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "slow", "-movflags", "+faststart", resolve(out)]);
+  if (play) {
+    const { browser, frame, plan } = await openStory();
+    console.log("playing in the browser window, close it to stop");
+    while (browser.isOpen()) {
+      await frame.evaluate(() => { window.__story.reset(); });
+      await wait(400);
+      const begin = Date.now();
+      for (const { time, run } of plan) {
+        await wait(begin + time * 1000 - Date.now());
+        await run();
+      }
+      await wait(begin + total * 1000 - Date.now());
+    }
+  } else {
+    const shares = Math.max(1, Math.min(3, Math.floor(availableParallelism() / 3)));
+    const stories = await Promise.all(Array.from({ length: shares }, openStory));
+    const repeats = await Promise.all(stories.map((story, share) => photograph(story, share, shares)));
+    if (repeats.some((list) => String(list) !== String(repeats[0]))) throw new Error("the browsers did not play the story the same way, so the frames do not line up");
+    for (const index of repeats[0]) copyFileSync(picture(index - 1), picture(index));
+  }
+} catch (error) {
+  // Closing the window is how a live story ends, so that is not a failure.
+  if (!play || !browsers.length || browsers.some((browser) => browser.isOpen())) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+  if (!play) rmSync(frames, { recursive: true, force: true });
+} finally {
+  await Promise.all(browsers.map((browser) => browser.close()));
+  server.close();
+}
+if (play || process.exitCode) process.exit();
+
+try {
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(frames, "f-%05d.jpg"), "-vf", `scale=${FRAME.width * SCALE}:${FRAME.height * SCALE}:flags=lanczos`, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", draft ? "veryfast" : "slow", "-movflags", "+faststart", resolve(out)]);
 } finally {
   rmSync(frames, { recursive: true, force: true });
 }

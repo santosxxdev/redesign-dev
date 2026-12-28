@@ -1,0 +1,87 @@
+<!doctype html>
+<!--
+Live roast screen for a coffee roaster. Used standing up, with one hand, at arm's length.
+
+Job       Decide the second to drop the beans.
+World     A stainless drum with a small window in the door. You judge by the color you see.
+Moment    The band under the curve: every half minute in the color the bean had then.
+Signature That same bean color marks each event in the log.
+Color     The interface is steel grey and one green, taken from unroasted coffee.
+          Brown appears only as data.
+Left out  Flame icons, dark mode by default, gauges. A gauge shows now, the curve shows where it goes.
+-->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roast 214, Drum</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Martian+Mono:wdth,wght@75..100,300..500&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f5f5f4, #0e0f0d);
+  --card: light-dark(#ffffff, #181917);
+  --raised: light-dark(#efefee, #242523);
+  --ink-1: light-dark(#1b1c1a, #f3f3f3);
+  --ink-2: light-dark(#4f504e, #aaaba9);
+  --ink-3: light-dark(#656764, #999a98);
+  --accent: light-dark(#46602f, #627d4b);
+  --on-accent: light-dark(#ffffff, #ffffff);
+  --accent-ink: light-dark(#46602f, #7d9a66);
+  --accent-soft: light-dark(#ecefea, #252b20);
+  --good: light-dark(#017b3d, #4fb772);
+  --warn: light-dark(#916100, #d0901e);
+  --bad: light-dark(#c53637, #fa6863);
+  --line: light-dark(#e4e4e4, #323331);
+  --line-strong: light-dark(#858784, #71726f);
+}
+:root{--depth-1:0 0 0 1px light-dark(rgb(20 26 32/.08),rgb(255 255 255/.08)),0 1px 2px light-dark(rgb(20 26 32/.06),rgb(0 0 0/.4)),0 2px 6px light-dark(rgb(20 26 32/.04),transparent);--depth-2:0 0 0 1px light-dark(rgb(20 26 32/.08),rgb(255 255 255/.10)),0 2px 4px light-dark(rgb(20 26 32/.06),transparent),0 8px 20px light-dark(rgb(20 26 32/.08),rgb(0 0 0/.4))}
+*{box-sizing:border-box}body,h1,h2,p,dl,dd,ol,ul,table{margin:0;padding:0}ol,ul{list-style:none}a{color:inherit}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+body{font:400 1rem/1.5 "Instrument Sans",system-ui,sans-serif;background:var(--page);color:var(--ink-1)}
+.mono,time,.now b,.y,.x{font-family:"Martian Mono",ui-monospace,monospace;font-stretch:75%;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:0 20px 112px;display:grid;gap:24px}
+header{display:flex;align-items:center;flex-wrap:wrap;min-height:64px;gap:4px 12px}h1{font-size:1.0625rem;font-weight:600}header p{color:var(--ink-2);margin-inline-start:auto}
+.now{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:8px 32px}
+.temp b{font-size:clamp(4rem,20vw,8.5rem);line-height:.86;font-weight:300;letter-spacing:-.05em;display:block}
+.temp span,.side dt{color:var(--ink-2);font-size:0.9375rem}.temp span{display:block;margin-top:12px}
+.side{display:grid;gap:12px;justify-self:end;text-align:end}.side dd{font-size:1.375rem;line-height:1.2}
+.plot{background:var(--card);border-radius:16px;box-shadow:var(--depth-2);padding:20px 20px 16px}
+.area{position:relative;height:clamp(200px,34vh,360px);margin-inline-end:44px}
+.area svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.area path{fill:none;vector-effect:non-scaling-stroke}.plan{stroke:var(--line-strong);stroke-width:1.5;stroke-dasharray:4 5}.real{stroke:var(--ink-1);stroke-width:3;stroke-linecap:round}
+.y{position:absolute;inset-inline:0 -44px;border-top:1px solid var(--line);font-size:0.75rem;color:var(--ink-3);text-align:end;line-height:1;height:0}.y span{position:relative;top:-6px;background:var(--card);padding-inline-start:8px}
+.dot{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--ink-1);box-shadow:0 0 0 4px var(--card)}
+.band{display:grid;grid-template-columns:repeat(24,1fr);height:44px;margin:16px 44px 0 0;border-radius:8px;overflow:hidden}.todo{background:var(--raised)}
+.x{display:flex;justify-content:space-between;margin:8px 44px 0 0;font-size:0.75rem;color:var(--ink-3)}
+.log h2{font-size:1.0625rem;font-weight:600;margin-bottom:4px}
+.log li{display:grid;grid-template-columns:20px 1fr auto 72px;gap:12px;align-items:center;min-height:52px;border-top:1px solid var(--line)}.log li:first-child{border:0}
+.log i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(0 0 0/.15)}.log .mono{font-size:0.875rem;color:var(--ink-2);text-align:end}
+.act{position:fixed;z-index:2;inset:auto 0 0;background:var(--card);box-shadow:var(--depth-2);padding:12px 20px calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px;justify-content:center}
+.act button{min-height:60px;border-radius:14px;border:0;font-weight:600;font-size:1.125rem;flex:2;max-width:480px;background:var(--accent);color:var(--on-accent);cursor:pointer;transition:transform .15s}.act button+button{flex:1;max-width:200px;font-weight:500;background:var(--raised);color:var(--ink-1);box-shadow:var(--depth-1)}
+.act button:active{transform:scale(.98)}
+@media (min-width:56.25em){main{grid-template-columns:minmax(0,1fr) 300px;column-gap:48px;padding-inline:32px}header,.plot,.now{grid-column:1}header{grid-column:1/-1}.log{grid-column:2;grid-row:2/4;align-self:end}}
+@media (max-width:18.75em){.temp b{font-size:3.5rem}.log li{grid-template-columns:20px 1fr;padding:8px 0}.log :is(time,.mono){grid-column:2;text-align:start}main{grid-template-columns:minmax(0,1fr)}.side{grid-auto-flow:row!important}.act button{font-size:1rem;padding:8px}}
+@media (max-width:22.5em){.now{grid-template-columns:1fr}.side{justify-self:start;text-align:start;grid-auto-flow:column;gap:20px}.side dd{font-size:1.125rem}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Roast 214</h1><p>Sidama, 6 kg</p></header>
+  <section class="now" aria-label="Now">
+    <div class="temp"><b>199.4</b><span>°C, rising <span class="mono" style="display:inline;color:inherit;margin:0">5.9</span> a minute</span></div>
+    <dl class="side"><div><dt>Time</dt><dd class="mono">9:24</dd></div><div><dt>Since crack</dt><dd class="mono">0:34</dd></div></dl>
+  </section>
+  <section class="plot" aria-label="Bean temperature, 4 degrees above the plan">
+    <div class="area"><div class="y" style="top:85.7%"><span>100</span></div><div class="y" style="top:57.1%"><span>140</span></div><div class="y" style="top:28.6%"><span>180</span></div><div class="y" style="top:0.0%"><span>220</span></div>
+      <svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path class="plan" d="M0 57 C14 124 28 226 42 257 C65 309 88 360 111 360 C129 360 148 347 167 337 C194 323 222 300 250 283 C296 255 342 229 388 206 C426 187 463 169 500 154 C542 137 583 123 625 109 C662 96 699 82 736 71 C768 62 801 54 833 46 C867 38 900 30 933 23"/><path class="real" d="M0 57 C14 126 28 231 42 263 C65 316 88 366 111 366 C129 366 148 350 167 340 C194 324 222 298 250 280 C296 250 342 224 388 200 C426 181 463 164 500 149 C542 132 583 117 625 103 C662 90 699 78 736 69 C752 65 768 62 783 59"/></svg>
+      <span class="dot" style="left:78.3%;top:14.7%"></span></div>
+    <div class="band" role="img" aria-label="Bean color every half minute, green to medium brown"><i style="background:#7d8a56"></i><i style="background:#818c56"></i><i style="background:#848e55"></i><i style="background:#889054"></i><i style="background:#8c9254"></i><i style="background:#979656"></i><i style="background:#a39a57"></i><i style="background:#ae9e59"></i><i style="background:#baa25a"></i><i style="background:#c5a65c"></i><i style="background:#c49f57"></i><i style="background:#be9350"></i><i style="background:#b78849"></i><i style="background:#b07c42"></i><i style="background:#a4723d"></i><i style="background:#996738"></i><i style="background:#8d5d32"></i><i style="background:#81522d"></i><i style="background:#764929"></i><i class="todo"></i><i class="todo"></i><i class="todo"></i><i class="todo"></i><i class="todo"></i></div>
+    <div class="x" aria-hidden="true"><span>0</span><span>3</span><span>6</span><span>9</span><span>12</span></div>
+  </section>
+  <section class="log"><h2>Log</h2><ul><li><i style="background:#7d8a56"></i><span>Charge</span><time>0:00</time><span class="mono">200°</span></li><li><i style="background:#878f55"></i><span>Turning point</span><time>1:20</time><span class="mono">92°</span></li><li><i style="background:#c9a75c"></i><span>Yellow</span><time>4:40</time><span class="mono">150°</span></li><li><i style="background:#794c2a"></i><span>First crack</span><time>8:50</time><span class="mono">196°</span></li></ul></section>
+</main>
+<div class="act"><button>Drop beans</button><button>Add note</button></div>
+</body>
+</html>

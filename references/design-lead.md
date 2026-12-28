@@ -8,7 +8,7 @@ The quality bar is **Apple**: one memorable moment carries the richness, everyth
 
 ## 1. The Autonomous Designer Loop
 
-Run these four stages in order. Never open a widget or markup file before completing Stages 1–3.
+For an existing screen start with [redesign.md](redesign.md). Run these four stages in order. Never open a widget or markup file before completing Stages 1–3.
 
 ### Stage 1 — Subject Grounding, Creative Register & 5-Line Direction
 

@@ -6,12 +6,14 @@ Go through every group and note each sign you find with where it lives. Each lin
 
 - Purple to blue or violet to pink gradients on backgrounds, cards, buttons or the active nav item → one neutral surface, accent only where it means something
 - Gradient text in headings, numbers or the logo → solid primary text color
-- Colored glows, like `shadow-[0_0_20px_rgba(139,92,246,0.5)]`, `drop-shadow` on emoji or glowing pills → remove, depth from surface steps and hairlines
+- Colored glows, like `shadow-[0_0_20px_rgba(139,92,246,0.5)]`, `drop-shadow` on emoji or glowing pills → remove, and use the neutral depth levels in [tokens.md](tokens.md)
+- Flat boxes with no edge, like a white card on an almost white page with no hairline and no shadow → depth level 1, and set the page a step darker than the card
+- The same big soft shadow on everything → level 1 for resting cards, level 2 for one or two focal things, level 3 only for what floats
 - Radial color washes or blurred blobs behind content → remove
 - Neon or high contrast colored borders → hairline at 6 to 10% opacity
 - Many near identical tints of the same hue for text, like five lavenders → three text roles from one neutral ramp
 - Every element highlighted, so nothing stands out → one accent used once or twice per screen
-- Glass cards with a white inner highlight and a colored shadow → plain raised surface with a hairline
+- Glass cards with a white inner highlight and a colored shadow → plain raised surface at depth level 1 or 2
 
 ## Type
 

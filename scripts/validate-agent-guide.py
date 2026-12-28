@@ -9,15 +9,15 @@ import subprocess
 import sys
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "src/redesign-dev/data"
-TEMPLATES = ROOT / "src/redesign-dev/templates"
+DATA = ROOT / "data"
+TEMPLATES = ROOT / "templates"
 PLATFORMS = TEMPLATES / "platforms"
 GUIDE = TEMPLATES / "base/skill-content.md"
-CLAUDE_GUIDE = ROOT / ".claude/skills/redesign-dev/SKILL.md"
+SKILL = ROOT / "SKILL.md"
 README = ROOT / "README.md"
-README_ZH = ROOT / "README.zh.md"
 DOMAINS = {
     "product", "style", "typography", "color", "landing", "chart", "ux",
     "gsap", "react", "web", "icons", "google-fonts",
@@ -26,7 +26,7 @@ FLAGS = {
     "--domain", "-d", "--stack", "-s", "--max-results", "-n", "--json",
     "--full", "--design-system", "-ds", "--project-name", "-p", "--format",
     "-f", "--persist", "--page", "--output-dir", "-o", "--force",
-    "--variance", "--motion", "--density",
+    "--variance", "--motion", "--density", "--rtl",
 }
 PLATFORM_COUNT = 25
 GUIDE_REQUIREMENTS = (
@@ -37,6 +37,18 @@ SEARCH_COMMAND = re.compile(r"search\.py|\{\{SCRIPT_PATH\}\}")
 QUOTED_QUERY = re.compile(r'search\.py"?\s+"[^"]+"')
 DOMAIN_FLAG = re.compile(r"--domain\s+(\S+)")
 STACK_FLAG = re.compile(r"--stack\s+(\S+)")
+LINK = re.compile(r"\]\((?!https?:|#|mailto:)([^)\s#]+)")
+COUNT_CLAIMS = {
+    "styles": ("styles", lambda: style_counts()["searchable"]),
+    "palettes": ("(?:product )?palettes", lambda: row_count("colors.csv")),
+    "font pairings": ("font pairings", lambda: row_count("typography.csv")),
+    "UX guidelines": ("UX guidelines", lambda: row_count("ux-guidelines.csv")),
+    "icons": ("icons", lambda: row_count("icons.csv")),
+    "GSAP presets": ("GSAP presets", lambda: row_count("motion.csv")),
+    "chart types": ("chart types", lambda: row_count("charts.csv")),
+    "stacks": ("stacks", lambda: len(stack_names())),
+}
+SKILL_COUNTS = ("styles", "palettes", "font pairings", "UX guidelines", "stacks")
 
 
 @lru_cache(maxsize=None)
@@ -78,10 +90,10 @@ def expected_description():
 
 def run_json(*args):
     command = [
-        sys.executable, str(ROOT / "src/redesign-dev/scripts/search.py"),
+        sys.executable, str(ROOT / "scripts/search.py"),
         *args, "--json",
     ]
-    completed = subprocess.run(command, check=True, capture_output=True, text=True)
+    completed = subprocess.run(command, check=True, capture_output=True, text=True, encoding="utf-8")
     return json.loads(completed.stdout)
 
 
@@ -103,7 +115,8 @@ def validate_commands(label, text):
         except ValueError as exc:
             errors.append(f"{label}: invalid shell command ({exc}): {command}")
             continue
-        unknown_flags = sorted({token for token in tokens if token.startswith("-") and token not in FLAGS})
+        unknown_flags = sorted({token for token in tokens
+                                if token.startswith("-") and token.split("=")[0] not in FLAGS})
         if unknown_flags:
             errors.append(f"{label}: unknown flags {unknown_flags}: {command}")
         domain = DOMAIN_FLAG.search(command)
@@ -112,9 +125,28 @@ def validate_commands(label, text):
         stack = STACK_FLAG.search(command)
         if stack and stack.group(1) not in stack_names() | {"<stack>"}:
             errors.append(f"{label}: unknown stack {stack.group(1)!r}")
-        if "--persist" in command and "--output-dir" not in command:
+        if "--persist" in tokens and not {"--output-dir", "-o"} & set(tokens):
             errors.append(f"{label}: persisted command lacks --output-dir")
     return errors
+
+
+def validate_counts(label, text, required=()):
+    errors = []
+    for name, (pattern, live) in COUNT_CLAIMS.items():
+        claims = re.findall(rf"\b(\d[\d,]*) {pattern}\b", text)
+        if name in required and not claims:
+            errors.append(f"{label}: does not say how many {name} there are")
+        for claim in claims:
+            if int(claim.replace(",", "")) != live():
+                errors.append(f"{label}: says {claim} {name}, the data has {live()}")
+    return errors
+
+
+def validate_links(path):
+    text = path.read_text(encoding="utf-8")
+    return [f"{path.relative_to(ROOT).as_posix()}: broken link {link}"
+            for link in sorted(set(LINK.findall(text)))
+            if not (path.parent / unquote(link)).exists()]
 
 
 def validate():
@@ -126,35 +158,15 @@ def validate():
     }
     if len(set(product_counts.values())) != 1:
         errors.append(f"product/palette/reasoning counts differ: {product_counts}")
+    skill_text = SKILL.read_text(encoding="utf-8")
+    errors.extend(validate_counts("SKILL.md", skill_text, SKILL_COUNTS))
+    errors.extend(validate_counts("README.md", README.read_text(encoding="utf-8")))
+    for name in sorted(DOMAINS | stack_names()):
+        if f"`{name}`" not in skill_text:
+            errors.append(f"SKILL.md: does not list `{name}`")
+    for path in [SKILL, README, *sorted((ROOT / "references").glob("*.md"))]:
+        errors.extend(validate_links(path))
     description = expected_description()
-    claude_text = CLAUDE_GUIDE.read_text(encoding="utf-8")
-    if description not in claude_text:
-        errors.append("claude: frontmatter description/counts differ from canonical metadata")
-    styles = style_counts()
-    guide_claims = (
-        f"{styles['searchable']} searchable styles ({styles['active']} active)",
-        f"{row_count('typography.csv')} font pairings",
-        f"{row_count('ux-guidelines.csv')} UX guidelines",
-        f"{row_count('icons.csv')} curated icons",
-        f"{row_count('motion.csv')} GSAP presets",
-        f"{row_count('charts.csv')} chart types",
-        f"{len(stack_names())} technology stacks",
-    )
-    for claim in guide_claims:
-        if claim not in claude_text:
-            errors.append(f"claude: missing live count claim {claim!r}")
-    reasoning_count = row_count("ui-reasoning.csv")
-    public_claims = (
-        (README, (f"{reasoning_count} Reasoning Rules",
-                  f"{row_count('ux-guidelines.csv')} UX Guidelines")),
-        (README_ZH, (f"{reasoning_count} 条推理规则",
-                     f"{row_count('ux-guidelines.csv')} 条 UX 指南")),
-    )
-    for path, claims in public_claims:
-        text = path.read_text(encoding="utf-8")
-        for claim in claims:
-            if claim not in text:
-                errors.append(f"{path.name}: missing live count claim {claim!r}")
     configs = sorted(PLATFORMS.glob("*.json"))
     if len(configs) != PLATFORM_COUNT:
         errors.append(f"expected {PLATFORM_COUNT} platform configs, got {len(configs)}")
@@ -165,12 +177,12 @@ def validate():
         frontmatter = config.get("frontmatter") or {}
         if frontmatter.get("description") and frontmatter["description"] != description:
             errors.append(f"{path.name}: stale frontmatter description")
-    for label, path in (("canonical", GUIDE), ("claude", CLAUDE_GUIDE)):
-        text = path.read_text(encoding="utf-8")
-        for phrase in GUIDE_REQUIREMENTS:
-            if phrase not in text:
-                errors.append(f"{label}: missing {phrase!r}")
-        errors.extend(validate_commands(label, text))
+    guide_text = GUIDE.read_text(encoding="utf-8")
+    for phrase in GUIDE_REQUIREMENTS:
+        if phrase not in guide_text:
+            errors.append(f"template guide: missing {phrase!r}")
+    errors.extend(validate_commands("template guide", guide_text))
+    errors.extend(validate_commands("SKILL.md", skill_text))
     design = run_json("beauty spa wellness service", "--design-system")
     if design["design_system"]["category"] != "Beauty/Spa/Wellness Service":
         errors.append("design-system example resolved wrong product category")
