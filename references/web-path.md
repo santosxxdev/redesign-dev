@@ -70,6 +70,12 @@ Query `--domain ux` (Performance category) and `--domain react` for specifics. T
 
 ---
 
+## Studio-Grade Web Layouts, Dashboards & Storefronts
+
+For full **Web Shell Architectures, 8 Studio Web Archetypes (Storefronts + Fintech/HR/Ops/Catalog/Inventory Dashboards), Bento proportions, Data Table & Chart craft, and Responsive collapse rules**, read [`web-showcase.md`](web-showcase.md) before writing layout code.
+
+---
+
 ## Preferred, optimized web packages
 
 | Concern | Preferred | Why / notes |

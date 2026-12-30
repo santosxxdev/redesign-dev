@@ -10,26 +10,35 @@ The quality bar is **Apple**: one memorable moment carries the richness, everyth
 
 For an existing screen start with [redesign.md](redesign.md). Run these four stages in order. Never open a widget or markup file before completing Stages 1–3.
 
+### Stage 0 — Project Study & Surface Register (Mandatory Before Designing)
+
+Before choosing a single color or layout, study the actual project so every visual decision fits the real product:
+
+1. **Read project context:** Inspect `pubspec.yaml` / `package.json`, theme/tokens files, router/routes, existing screens, `assets/` images, l10n/RTL config, and state management (`flutter_bloc`, `flutter_riverpod`, Redux, Zustand, etc.).
+2. **Lock existing brand identity:** If the project already has a real brand color, logo, or font family, **lock it** and build the full Light + Dark surface ramp around it. If the project has no brand palette yet (or only generic default blue/grey), derive one committed brand color from the product's physical world using `scripts/palette.py`.
+3. **Classify the Surface Register** (first match wins — this decides visual boldness, chrome weight, and typography):
+   - **Consumer Mobile App** *(food, delivery, commerce, travel, hotels, booking, education, AI companion, fitness, habits, wallet, lifestyle)* → **Read [app-showcase.md](app-showcase.md) immediately.** Pick one of the 7 Board Archetypes and commit to bold brand blocks, full-bleed photography/focal art, strict 3-tier hierarchy, and consistent pill or `12–16px` controls across the entire flow. Do NOT flatten a consumer app into a timid grey B2B admin panel.
+   - **Product / Dashboard / Tool UI** *(SaaS, HR, ERP, admin, analytics, developer console)* → Design serves the task. Earned familiarity, quiet stepped surfaces, crisp `1px` hairlines, fixed `rem` scale (`1.125–1.2` ratio), single sans family, high-clarity `tabular-nums` data, full component state vocabulary.
+   - **Brand / Landing / Marketing** *(marketing site, portfolio, campaign, editorial)* → Design IS the product. Strong POV, asymmetric layout rhythm, fluid `clamp()` display scale (`≥ 1.25` ratio), committed/drenched color blocks, decisive real imagery.
+
 ### Stage 1 — Subject Grounding, Creative Register & 5-Line Direction
 
-State the user's **#1 job on this screen** (what they must accomplish or read in under 5 seconds), pick **one Creative Register** so different products never collapse into the same static "clean grey" template, then write the five Direction lines:
+State the user's **#1 job on this screen** (what they must accomplish or read in under 3 seconds), pick **one Creative Register** matching your Surface Register so different products never collapse into the same static "clean grey" template, then write the five Direction lines:
 
 | Creative Register | Best For | Visual Tension & Materiality |
 |---|---|---|
-| **Architectural Precision** | Enterprise HR, finance, operations, B2B SaaS | Crisp hairline geometry, calm tinted neutrals, high-clarity tabular data, structured 2-column desktop splits, restrained single brand accent |
-| **Tactile Spatial** | Consumer mobile, travel, booking, maps, commerce | Elevated layered surfaces, full-bleed photography or interactive map canvas, generous touch rhythm, warm natural shadows, crisp physical press feedback |
-| **Editorial Craft** | Content, media, education, luxury, landing pages | Strong typographic scale contrast (expressive display + calm sans), asymmetric negative space, generous breathing room, deliberate focal imagery |
+| **Tactile Consumer Board** | Consumer mobile apps (food, commerce, travel, EdTech, fitness, booking) | Committed brand header/block or full-bleed photo hero, strict 3-tier rhythm (Focal → Filter Strip → Grid/List + Sticky Dock), crisp soft elevation, cohesive pill or `12–16px` controls (`app-showcase.md`) |
+| **Architectural Precision** | Enterprise HR, finance, operations, B2B SaaS dashboards | Crisp `1px` hairline geometry, calm tinted neutrals, high-clarity tabular data, structured 2-column desktop splits, restrained single brand accent |
+| **Editorial Craft** | Content, media, luxury, landing pages, portfolios | Strong typographic scale contrast (expressive display + calm sans), asymmetric negative space, generous breathing room, deliberate focal imagery |
 | **Instrument Console** | Dev tools, monitoring, analytics, real-time ops | Stepped dark/slate surfaces, monospace figures & keycaps, dense scannable rows, live status indicators, zero decorative chrome |
 
 Then write five concrete lines derived from the product's real industry, users, and materials:
 
 - **Product:** What it does and for whom, in one plain sentence.
-- **Character:** 2–3 concrete physical/tonal words (`calm, exact, instrument-grade` or `brisk, tactile, field-ready`). Ban empty template adjectives (`modern`, `clean`, `sleek`, `minimal`, `premium`).
-- **World:** The physical environment or material the product belongs to (e.g., architectural blueprints and anodized aluminum; clinical daylight and crisp paper; night-shift dispatch consoles). This world dictates neutral tint, accent, and imagery.
-- **Moment:** The **one** focal element on the screen that earns rich color, detail, or interactivity (e.g., a live geofence map with radius preview, one primary revenue curve, a tactile ID/pass card) while surrounding chrome stays quiet.
-- **Signature:** One small, repeatable detail unique to this product (e.g., tabular shift-window pills, live connection pulse dot, keycap shortcuts). One signature, used consistently.
-
-**Existing-brand lock:** If the project already has a real brand palette, logo, or typeface (not a generic purple-to-blue glow), **lock the brand accent and font** and build your surface ramp and hierarchy around them.
+- **Character:** 2–3 concrete physical/tonal words (`appetizing, crisp, thumb-ready` or `calm, exact, instrument-grade`). Ban empty template adjectives (`modern`, `clean`, `sleek`, `minimal`, `premium`).
+- **World:** The physical environment or material the product belongs to (e.g., roasted espresso & dark slate ceramic; sunlit coastal resort & cool water; architectural blueprints & anodized aluminum). This world dictates neutral tint, accent, and imagery.
+- **Moment:** The **one** focal element on the screen that earns rich color, photography, or interactivity (e.g., a curved brand hero card with overhanging dish/mascot, a full-bleed destination photo with overlapping white sheet, a live route map with ETA dock, or one primary revenue curve).
+- **Signature:** One small, repeatable detail unique to this product (e.g., overlapping price pills on food cards, vertical rotated category rail, tabular shift-window pills, elevated center cart FAB). One signature, used consistently.
 
 When starting a new page or system, ground your direction with the local design-intelligence engine (add `--rtl` for Arabic/Hebrew/Persian/Urdu, and tune `--variance 1-10`, `--density 1-10`, `--motion 1-10` to match the brief):
 
@@ -101,9 +110,13 @@ If a viewer can glance at the screen and say *"an AI generated this"*, the desig
 
 ---
 
-## 3. Craft & Writing Standards
+## 3. Craft, Precision & Writing Standards
 
-- **Contrast floor:** Body and secondary normal text `≥ 4.5:1` in both Light and Dark modes; large text (`≥ 18pt` or `≥ 14pt` medium/semibold) and meaningful control boundaries/icons `≥ 3:1`; placeholders `≥ 4.5:1` (or visible persistent labels).
+- **Strong Visual Hierarchy (Never Flat):** Combine at least 2–3 dimensions on primary elements — size (`≥ 3:1` display-to-body or clear `1.25×` modular steps), weight (`SemiBold/Bold` vs `Regular`), contrast, and generous surrounding space. Never ship a timid `< 2:1` flat hierarchy where headings blend into body text.
+- **Contrast floor:** Body and secondary normal text `≥ 4.5:1` in both Light and Dark modes; large text (`≥ 18pt` or `≥ 14pt` medium/semibold) and meaningful control boundaries/icons `≥ 3:1`; placeholders `≥ 4.5:1` (or visible persistent labels). Never use washed-out gray text on a tinted background — darken the background's own hue instead.
+- **Optical Alignment & Touch Precision:** Minimum `44×44px` hit target on every interactive icon/button (expand hit area with padding even when the visual glyph is `20–24px`). Nudge asymmetric icons (play triangles, directional arrows) optically so they look centered. Use `gap` / `SizedBox` rhythm from a strict `4px` base scale (`4, 8, 12, 16, 20, 24, 32`).
+- **Complete Interactive State Matrix:** Every interactive component ships with `default`, `hover/pressed`, `focus-visible`, `active/selected`, `disabled`, `loading skeleton`, `empty`, and `error + retry` states. Never leave half-built controls or lone centered spinners.
+- **Imagery Is Non-Negotiable When the Domain Needs It:** Image-led briefs (food, travel, hotels, commerce, fashion, real estate, fitness) MUST ship real project assets, generated raster art, or verified high-res imagery — never empty colored rectangles, broken photo URLs, or generic filler icons.
 - **Typographic discipline:** Body measure `65–75ch`; `text-wrap: balance` on headings; display clamp ceiling `≤ 6rem (96px)` and tracking floor `≥ -0.04em` on Latin (`0` on Arabic/Hebrew); never accent/italicize a single random word mid-headline.
 - **Semantic z-index & overlays:** Use a named layering scale (`dropdown → sticky → backdrop → modal → toast → tooltip`), never `z-index: 9999`; render popovers/dropdowns via portals/overlays so `overflow: hidden` containers never clip them.
 - **Purposeful motion:** Exponential ease-out (`cubic-bezier(0.22, 1, 0.36, 1)` / `Curves.easeOutCubic`), `120–180ms` feedback, `220–320ms` entrances; animate `transform` and `opacity` only; always honor `prefers-reduced-motion` / `MediaQuery.disableAnimationsOf(context)`; never gate initial content visibility on JS/scroll triggers that can ship blank.
