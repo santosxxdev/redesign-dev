@@ -67,9 +67,11 @@ A web app feels "engineered" when every zone has exact, consistent proportions:
 
 ## 4. Essential Web Component Blueprints
 
-### Smart Collapsible Sidebars (Expanded `240px` ↔ Collapsed `64px`)
+### Smart Collapsible Sidebars (Expanded `240px` ↔ Collapsed `64–74px`)
 - **Collapse Seam Handle:** Place a crisp `24–28px` circular `<` / `>` toggle button straddling the sidebar's right border seam.
-- **Nested Tree & Hover Flyout:** Expanded submenus use subtle `1px` vertical tree-connector lines (`Income → Earnings / Refunds / Payouts`). When collapsed to `64px`, hovering a parent icon shows a dark tooltip label + floating white submenu popover (`radius 12px`, `depth-3`).
+- **No Native Scrollbars & No Clipped Flyouts:** Hide the native OS scrollbar on `.nav-scroll` (`scrollbar-width: none` + `::-webkit-scrollbar { display: none }`) so Windows never draws a thick grey scrollbar inside a narrow sidebar. When collapsed to an icon rail, set `overflow: visible` on `.nav-scroll` (since `overflow-y: auto` forces `overflow-x: auto` and clips hover flyouts).
+- **Fit Standard `720px` Laptop Viewports Cleanly:** Keep nav items compact (`36–38px` height, `28–30px` nested links, `2–4px` gaps) so all primary sections and the bottom `Settings` / `Theme` footer sit fully visible above the fold without clipping on `720–768px`-tall screens.
+- **Nested Tree & Hover Flyout:** Expanded submenus use subtle `1.5px` vertical tree-connector lines (`Income → Earnings / Refunds / Payouts`) with clickable accordion collapse. When collapsed, center `44×44px` icon tiles with subtle section dividers, and show a floating white submenu popover (`radius 12px`, `depth-3`) on hover.
 - **Dual-Rail Workspace Switcher:** For multi-project/multi-store apps, pair a `52–56px` workspace-icon rail on the far left with a `220px` detail sidebar (`+ New item` button at top, trial/plan progress card + segmented `[Light | Dark]` pill switch + user row at bottom).
 - **Light & Dark Parity:** Both expanded and collapsed states ship with a clean bottom theme toggle (horizontal 2-segment pill when expanded, compact vertical toggle when collapsed).
 
@@ -78,7 +80,12 @@ A web app feels "engineered" when every zone has exact, consistent proportions:
 - **Product Detail Page (PDP):** 2-column top (`Square studio stage + 4-thumbnail strip` left; `Title + Stars + Reviews + Strikethrough price + Bold accent price + Save $X pill + Primary ADD TO CART + Secondary BUY NOW + 2×2 Trust Box` right) → 3-Col Feature Highlights → 3-Col Customer Reviews → Accordion FAQ → Related Products row.
 - **Mega-Marketplace Extras (when multi-vendor):** `Browse All Categories` dropdown + live search autocomplete popover + Flash Sale countdown (`09:00:58`) + vendor attribution (`By Vendor`) + inline `+ Add` buttons.
 
-### High-Craft Financial & Data Micro-Details
+### High-Craft Financial, Imagery & Motion Micro-Details
+- **Real Imagery Discipline (No Lifeless Boxes):**
+  - Use **AI-generated bespoke visuals** (via the available image-generator tool) for hero banners, studio product clusters, 3D matte fleet vehicles/trucks, and custom empty-state illustrations matched to the brand palette.
+  - Use **verified real photography** (with clean `onerror` fallbacks) for user/driver/team avatars, product thumbnails, and storefront lifestyle photos — never leave empty grey rectangles or text-only initials when a real photo elevates trust.
+- **Purposeful Studio Motion (`60fps`, `transform`/`opacity` only):**
+  - Staggered card entrance (`280–360ms`, `35ms` delay per card, `cubic-bezier(0.22, 1, 0.36, 1)`), smooth KPI number count-up (`400ms`), chart bars & progress tracks growing cleanly on load (`420ms`), subtle live-beacon pulse strictly on real-time status dots (online driver / active shift), crisp `-2px` hover lift on interactive cards, and `@media (prefers-reduced-motion: reduce)` fallback.
 - **Dual-Tone Decimal Pricing:** Render whole currency in bold primary ink (`$84,312`) and cents in muted secondary ink (`.40`) with `tabular-nums` for instant scannability.
 - **Dot-Matrix / Segmented Block Charts:** For cash-flow or monthly activity, stacked rounded `6px` square blocks (neutral base + single brand accent on top) read cleaner than noisy multi-line charts.
 - **Date-Grouped Activity Lists:** Group rows under quiet uppercase date dividers (`TODAY`, `YESTERDAY`) with rounded merchant icons, timestamp + card suffix, and soft category pills.
