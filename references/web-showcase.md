@@ -57,11 +57,11 @@ A web app feels "engineered" when every zone has exact, consistent proportions:
 
 ## 3. Studio-Grade Web Craft Moves (Pick 1–2 per Site/App)
 
-1. **One Color-Drenched Focal KPI or Card:** In a 4-card KPI grid or Bento header, filling **only one** hero metric (`Total Earnings`, `Available Savings`, `Total Courses`) creates instant visual leadership while keeping 85% of the interface calm.
-2. **Peak-Only Highlighted Charts:** In vertical bar charts, render inactive periods in a muted tint (`15–20%` brand opacity) and highlight **only the active/peak bar** in full solid brand color with a crisp value tooltip.
-3. **Floating Contextual Overlays on Storefront Heroes:** Pair real hero photography with 1 floating product-swatch card (`$189 · Colors`), floating trust/social-proof pill (`10,000+ · 4.9 ★`), or embedded hero search + quick category pills.
-4. **Inline Operational Micro-Widgets:** Replace walls of dry text with scannable micro-visuals — segmented task progress bars (`6 of 17`), horizontal close-calendar strips, semi-circle green performance gauges, horizontal load-progress bars (`48% / 89%`), and country-flag route pairs.
-5. **High-Contrast Structural Anchors:** A rounded `#111111` table header bar, a centered floating top pill nav paired with a `64px` icon rail, or a geometric brand circle framing a monochrome portrait immediately lifts a layout to studio level.
+1. **Calm Canvas — Zero Box-in-Box Clutter (CRITICAL):** Let crisp pure-white `#FFFFFF` cards (`radius 18–20px`, whisper-soft shadow, no heavy borders) sit **directly on the `#F5F5F4` / `#F5F7FA` canvas** — NEVER wrap a Kanban or card grid inside a giant outer white container card, and NEVER put nested grey sub-boxes + progress bars + dual button bars inside every card. Keep each card to **2 clean horizontal zones** separated by a single `1px` hairline (`rgba(0,0,0,0.05)`), with 3–4 clean data points max.
+2. **Slim `68px` Icon Rail + Borderless Canvas Header:** For focused operational boards (Orders, Dispatch, Kanban), ditch heavy `244px` sidebars and boxed sticky topbars. Use a pure-white `68px` icon rail with **one jet-black `#0F0F0F` rounded active square**, and place the page title + status filter pills (with jet-black circular count badges and 1 warm accent active pill) directly on the canvas.
+3. **One Color-Drenched Focal Card Embedded in the Grid:** Instead of stacking a giant Hero Banner + 4 KPI cards + Grid + Table on one crowded scroll, weave **one rich brand-colored card** (e.g., warm amber `#FFA947` with a 3D matte object & jet-black pill CTA, or deep pine teal KPI) directly into the grid/column so 85% of the screen stays calm and scannable.
+4. **Peak-Only Highlighted Charts & Floating Storefront Overlays:** In bar charts, mute inactive periods (`15–20%` opacity) and highlight **only the peak bar** in solid brand color. On storefront heroes, pair real photography with 1 floating product-swatch card or social-proof pill.
+5. **High-Contrast Structural Anchors & Operational Micro-Widgets:** Use a rounded `#111111` table header bar, segmented task progress bars (`6 of 17`), semi-circle gauges, or real drag-and-drop card tilt (`rotate(-2deg)` + elevated shadow) to make workflows feel genuinely tactile.
 
 ---
 
