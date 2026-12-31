@@ -56,6 +56,7 @@ Consistency across every screen is what makes a real design system. Lock these v
 | **Filter / Category Pills** | `38–44px` height, `16px` horizontal padding, `999px` or `12px` radius | Active = solid brand fill + high-contrast text. Inactive = soft neutral fill or `1px` hairline. |
 | **Quantity Stepper** | Compact pill (`height 32–36px`, `− count +`), `tabular-nums`, `44px` touch hit-area | Inline on cart rows and detail header; never a dropdown. |
 | **Section Header** | `18px` SemiBold title at start + `13–14px` Medium brand-colored `See all` link at end, `12px` gap below | Zero ALL-CAPS tracked eyebrows above consumer app sections. |
+| **Toast / Snackbar** | Floating `radius 14–16px` card (`16–20px` side margins), positioned above Bottom Nav/Dock (`+ safe-area`), leading semantic icon + 1–2 lines + optional `Undo` + `×` | Never cover the bottom CTA, never use thick side-stripe borders; see [components.md](components.md). |
 | **Type Scale** | Hero/Display `28–36px` Bold · Screen Title `20–24px` SemiBold · Section `18px` SemiBold · Card Title `15–16px` SemiBold · Body `14–15px` Regular · Meta/Caption `12–13px` Medium | `tabular-nums` on every price, rating, timer, distance, and count. Never use `< 11px` text. |
 | **Elevation & Edges** | Light Mode: crisp `#FFFFFF` card on `#F7F8FA` canvas with `1px solid rgba(0,0,0,0.05)` + soft neutral shadow `0 6px 20px rgba(15,23,42,0.05)`. Dark Mode: stepped surfaces (`#121619` → `#1B2226` → `#242D32`) + `1px solid rgba(255,255,255,0.08)` top/edge hairline. | Every card, input, and sheet has a clear findable edge in both Light and Dark. |
 
@@ -100,8 +101,9 @@ An image-led consumer screen (food, travel, hotel, furniture, fashion) with empt
 
 1. **Project assets first:** Always inspect `assets/`, `public/`, `images/` and reuse real project images.
 2. **Generated or verified photos:** When building a new screen without local assets, use the project's image tool (`references/visuals.md`) or verified high-res photos matching one lighting direction and background tone.
-3. **Code-drawn objects when appropriate:** Credit cards, route maps, circular progress rings, notched receipts/tickets, and clean charts should be drawn crisply in code with exact brand tokens.
-4. **Photo scaling across the flow:** Hero/Onboarding (`50–60%` height) → Detail (`40%`) → Grid card (`120–160px` tall) → List/Cart row (`60–72px` square) → Tracking (Map takes over).
+3. **Seamless Image-to-Card Background Integration:** When placing a 3D object, dish, or illustration inside a colored/tinted card, **never leave a mismatched rectangular image box** whose background shade differs from the card. Use transparent cutouts, exact edge-hex matching, or radial/linear mask feathering so the visual melts naturally into the card surface.
+4. **Code-drawn objects when appropriate:** Credit cards, route maps, circular progress rings, notched receipts/tickets, and clean charts should be drawn crisply in code with exact brand tokens.
+5. **Photo scaling across the flow:** Hero/Onboarding (`50–60%` height) → Detail (`40%`) → Grid card (`120–160px` tall) → List/Cart row (`60–72px` square) → Tracking (Map takes over).
 
 ---
 

@@ -17,6 +17,29 @@ Generated screens often stop at the resting state. Build every part with all of 
 | Sheet and dialog | opening, open, dirty, closing | Title says what happens. Buttons repeat the verb: `Delete branch`, `Keep it` |
 | Toast | shown, with undo | Says what happened. Undo stays for 6 seconds. Errors never go in a toast that disappears |
 
+## Toast & Snackbar System (Web & Mobile — Register-Adaptive)
+
+Never force one identical toast look across every app, and never ship a bare plain black pill with broken RTL transforms. **Match the Toast's visual style to the active Design System:**
+
+| Active Design System / Register | Toast Visual Style |
+|---|---|
+| **Enterprise / Minimal SaaS** *(Linear, Neo-UI, Fintech)* | Crisp elevated surface card (`radius 12–14px`, `1px` hairline, `depth-3` shadow), leading `28–32px` tinted semantic icon badge, bold title + 1-line detail, optional `Undo` button + `×` |
+| **Consumer Mobile / Bold Brand** *(Food, Commerce, Travel, iOS)* | Compact floating capsule or soft-rounded card (`radius 16px` or `999px`) in high-contrast ink or subtle brand-tinted surface, vivid semantic check/dot, concise 1-line copy + inline `Undo`, swipe-to-dismiss |
+| **Dark / Instrument Console** | Stepped raised dark surface (`1px` light top hairline), crisp semantic status dot/icon, compact mono metadata + dismiss |
+
+**Universal Toast Invariants (Web & Mobile):**
+- **Web (`≥ 640px`):** `bottom: 24px; inset-inline-end: 24px` (stack up to 3, `gap: 10px`). Never cover pagination or primary CTAs.
+- **Mobile (`< 640px` / Flutter):** Floating above Bottom Nav / Sticky Action Dock (`bottom: calc(84px + safe-area-bottom)`) or below top status bar — never blocking thumb buttons.
+- **Behavior:** No thick `4px` side-stripe borders; optional `Undo` stays `5–6s`; progress bar pauses on hover; `role="status"` + `aria-live="polite"`; critical errors persist until dismissed.
+
+## Drawers & Bottom Sheets (Web & Mobile — Zero Cut-Off Actions)
+
+A drawer or bottom sheet that clips its bottom action buttons on a `720px` laptop or small phone is broken. Always use a **3-zone full-height flex shell** with unmistakable open/close controls (`×` button, backdrop click, `Escape` key, and drag handle on mobile):
+
+1. **Fixed Header (`flex-shrink: 0`):** Context visual (e.g., 3D route map, preview) or title + prominent Close (`×`) button.
+2. **Scrollable Middle Body (`flex: 1; min-height: 0; overflow-y: auto`):** Explicit `gap: 12–16px` between stacked cards (`1px` subtle border per card so siblings never touch). Never let body content push actions off-screen.
+3. **Pinned Sticky Action Footer (`flex-shrink: 0`, top `1px` hairline):** Primary CTA + secondary/grouped options (`Assign`, `Settle`, `Track`, `Reassign`, `Toggle`) stay **100% visible at all times** inside `height: 100dvh` (Web side drawer) or `max-height: 88dvh` (Mobile bottom sheet + safe-area padding).
+
 ## Rows and tables
 
 - Text starts, numbers end. Column titles align with their column.
